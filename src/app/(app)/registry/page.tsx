@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getI18n } from "@/i18n/server";
 import { ARCHIVE_PAGE_SIZE, parseArchiveQuery, queryArchive } from "@/lib/archive";
 import { sortColumns } from "@/lib/board";
-import { STAGE_ORDER, type BoardColumn, type Person, type TaskBasis, type TeamLabel } from "@/lib/types";
+import { STAGE_ORDER, type BoardColumn, type Department, type Person, type TaskBasis, type TeamLabel } from "@/lib/types";
 import { ArchiveView } from "./archive-view";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,13 +21,16 @@ export default async function ArchivePage({
   const query = parseArchiveQuery(await searchParams);
   const supabase = await createClient();
 
-  const [result, peopleRes, labelsRes, columnsRes, basesRes] = await Promise.all([
+  const [result, peopleRes, labelsRes, columnsRes, basesRes, departmentsRes, personDeptRes] = await Promise.all([
     queryArchive(query),
     supabase.from("profiles").select("id, full_name, role, is_active, avatar_url").order("full_name").returns<Person[]>(),
     supabase.from("task_labels").select("id, name, color").order("name").returns<TeamLabel[]>(),
     supabase.from("board_columns").select("id, stage, title, position, is_builtin").returns<BoardColumn[]>(),
     supabase.from("task_bases").select("id, name").order("name").returns<TaskBasis[]>(),
+    supabase.from("departments").select("id, name").order("name").returns<Department[]>(),
+    supabase.from("profiles").select("id, department_id"),
   ]);
+  const departmentsOk = !departmentsRes.error && !personDeptRes.error;
 
   const columns = sortColumns(
     columnsRes.error || !columnsRes.data?.length
@@ -46,6 +49,12 @@ export default async function ArchivePage({
       labels={labelsRes.error ? [] : (labelsRes.data ?? [])}
       columns={columns}
       bases={basesRes.error ? null : (basesRes.data ?? [])}
+      departments={departmentsOk ? (departmentsRes.data ?? []) : null}
+      personDepartment={
+        departmentsOk
+          ? Object.fromEntries((personDeptRes.data ?? []).map((p) => [p.id as string, (p.department_id as string | null) ?? null]))
+          : {}
+      }
       me={{ id: profile.id, role: profile.role }}
     />
   );

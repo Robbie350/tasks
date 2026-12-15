@@ -46,6 +46,7 @@ Run in order in the Supabase SQL Editor; all are safe to re-run.
 | 0017_delete_user | user deletion (history kept as "Former user"), `prepare_user_delete()` |
 | 0018_departments | admin-managed departments; each user can belong to one (Users screen) |
 | 0019_basis_and_problems | task Basis (admin-managed list, picked by managers) and Problem (written by people on the task / managers; notifies the creating manager) |
+| 0020_registry | `finished_late()` for the Registry's on-time / late filter |
 
 **Deployment status:** the owner confirmed through roughly 0012 and the dashboard
 being deployed. Whether **0013–0017** have all been run, and whether the latest
@@ -76,7 +77,7 @@ Dashboard shows the real error instead of crashing.
 | Login, session, roles | `src/app/login`, `src/middleware.ts`, `src/lib/auth.ts` |
 | Team board, drag and drop, task panel, notes/files/activity tabs, checklist, labels, steps menu | `src/components/board/*`, `src/app/(app)/page.tsx`, `src/app/(app)/task-actions.ts`, `src/lib/rules.ts`, `src/lib/board.ts` |
 | Dashboard (My work / Team) | `src/app/(app)/dashboard/*`, `src/lib/dashboard.ts` |
-| Registry (all tasks, filters, CSV export; `/archive` redirects) | `src/app/(app)/registry/*`, `src/lib/archive.ts` |
+| Registry (all tasks in the PDF layout: basis, assignee, department, execution status, days left, problem; filters, CSV export; `/archive` redirects) | `src/app/(app)/registry/*`, `src/lib/archive.ts`, `src/lib/archive-query.ts`, `src/lib/execution.ts` (status rules, Tashkent dates) |
 | Reports | `src/app/(app)/reports/*` |
 | My board (personal) | `src/app/(app)/me`, `src/components/personal/*` |
 | Users (admin) | `src/app/(app)/admin/users/*` |
