@@ -76,6 +76,20 @@ export async function updateTask(
   });
 }
 
+/** Managers: the task's basis (Асос); "" clears it. */
+export async function setTaskBasis(taskId: string, basisId: string) {
+  return call("set_task_basis", { p_task_id: taskId, p_basis_id: basisId || null });
+}
+
+/** People on the task and managers: write the problem, or clear it with "". */
+export async function setTaskProblem(taskId: string, problem: string) {
+  const text = problem.trim();
+  if (text.length > 500) return { ok: false, error: "A problem can have up to 500 characters." } as const;
+  const res = await call("set_task_problem", { p_task_id: taskId, p_problem: text || null });
+  if (res.ok && text) after(sendTaskNotifications);
+  return res;
+}
+
 // ---------------------------------------------------------------------------
 // Notes and activity (step 6)
 // ---------------------------------------------------------------------------

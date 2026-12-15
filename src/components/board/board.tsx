@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { LabelsManager } from "@/components/personal/labels-manager";
-import { STEP_STAGES, type BoardColumn, type Person, type Task, type TaskStatus, type TeamLabel } from "@/lib/types";
+import { STEP_STAGES, type BoardColumn, type Person, type Task, type TaskBasis, type TaskStatus, type TeamLabel } from "@/lib/types";
 import { availableMoves, columnOf, dropTargets, firstColumn, type Me } from "@/lib/rules";
 import {
   addBoardColumn,
@@ -92,6 +92,7 @@ export function Board({
   me,
   unreadTaskIds = [],
   labels = [],
+  bases = null,
   archivedCount = 0,
   initialOpenId,
   toolbarEnd,
@@ -103,6 +104,7 @@ export function Board({
   me: Me;
   unreadTaskIds?: string[];
   labels?: TeamLabel[];
+  bases?: TaskBasis[] | null;
   archivedCount?: number;
   initialOpenId?: string;
   toolbarEnd?: React.ReactNode;
@@ -438,6 +440,7 @@ export function Board({
       <TaskPanel
         columns={columns}
         labels={labels}
+        bases={bases}
         task={openTask}
         people={peopleById}
         me={me}

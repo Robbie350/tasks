@@ -7,11 +7,27 @@ import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/confirm-dialog";
 import { useT } from "@/i18n/client";
 import type { Department } from "@/lib/types";
-import { addDepartment, deleteDepartment, renameDepartment, type ActionResult } from "./actions";
+import {
+  addDepartment,
+  addTaskBasis,
+  deleteDepartment,
+  deleteTaskBasis,
+  renameDepartment,
+  renameTaskBasis,
+  type ActionResult,
+} from "./actions";
 
-type Row = Department & { userCount: number };
+/** userCount is shown for departments (how many users are in it). */
+type Row = Department & { userCount?: number };
+type Kind = "departments" | "bases";
 
-export function DepartmentsSection({ departments }: { departments: Row[] }) {
+const ACTIONS = {
+  departments: { add: addDepartment, rename: renameDepartment, remove: deleteDepartment },
+  bases: { add: addTaskBasis, rename: renameTaskBasis, remove: deleteTaskBasis },
+} as const;
+
+/** An admin-managed list of names: departments, or task basis types. */
+export function NamedListSection({ kind, items }: { kind: Kind; items: Row[] }) {
   const { t, tr } = useT();
   const [name, setName] = useState("");
   const [result, setResult] = useState<ActionResult | null>(null);
@@ -21,7 +37,7 @@ export function DepartmentsSection({ departments }: { departments: Row[] }) {
     e.preventDefault();
     if (!name.trim()) return;
     startTransition(async () => {
-      const res = await addDepartment(name);
+      const res = await ACTIONS[kind].add(name);
       setResult(res.ok ? null : res);
       if (res.ok) setName("");
     });
@@ -29,30 +45,30 @@ export function DepartmentsSection({ departments }: { departments: Row[] }) {
 
   return (
     <section className="rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="font-semibold">{t("departments.title")}</h2>
-      <p className="mb-4 text-sm text-muted-foreground">{t("departments.desc")}</p>
+      <h2 className="font-semibold">{t(`${kind}.title`)}</h2>
+      <p className="mb-4 text-sm text-muted-foreground">{t(`${kind}.desc`)}</p>
 
-      {departments.length === 0 ? (
-        <p className="mb-4 text-sm text-muted-foreground">{t("departments.empty")}</p>
+      {items.length === 0 ? (
+        <p className="mb-4 text-sm text-muted-foreground">{t(`${kind}.empty`)}</p>
       ) : (
         <ul className="mb-4 divide-y rounded-lg border">
-          {departments.map((d) => (
-            <DepartmentItem key={d.id} department={d} />
+          {items.map((d) => (
+            <ListItem key={d.id} kind={kind} item={d} />
           ))}
         </ul>
       )}
 
       <form onSubmit={add} className="flex flex-col gap-2 sm:flex-row">
         <Input
-          aria-label={t("departments.newName")}
-          placeholder={t("departments.newName")}
+          aria-label={t(`${kind}.newName`)}
+          placeholder={t(`${kind}.newName`)}
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={80}
           className="sm:max-w-sm"
         />
         <Button type="submit" disabled={pending || !name.trim()}>
-          {t("departments.add")}
+          {t(`${kind}.add`)}
         </Button>
       </form>
       {result && !result.ok && <p className="mt-2 text-sm text-destructive">{tr(result.error)}</p>}
@@ -60,7 +76,7 @@ export function DepartmentsSection({ departments }: { departments: Row[] }) {
   );
 }
 
-function DepartmentItem({ department }: { department: Row }) {
+function ListItem({ kind, item: department }: { kind: Kind; item: Row }) {
   const { t, tn, tr } = useT();
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
@@ -71,7 +87,7 @@ function DepartmentItem({ department }: { department: Row }) {
   function save(e: React.FormEvent) {
     e.preventDefault();
     startTransition(async () => {
-      const res = await renameDepartment(department.id, name);
+      const res = await ACTIONS[kind].rename(department.id, name);
       if (res.ok) {
         setEditing(false);
         setError(null);
@@ -82,17 +98,18 @@ function DepartmentItem({ department }: { department: Row }) {
   }
 
   async function remove() {
+    const count = department.userCount ?? 0;
     const ok = await confirm({
       message:
-        department.userCount > 0
-          ? t("departments.confirmDeleteUsed", { name: department.name, count: department.userCount })
-          : t("departments.confirmDelete", { name: department.name }),
-      confirmLabel: t("departments.delete"),
+        kind === "departments" && count > 0
+          ? t("departments.confirmDeleteUsed", { name: department.name, count })
+          : t(`${kind}.confirmDelete`, { name: department.name }),
+      confirmLabel: t(`${kind}.delete`),
       danger: true,
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await deleteDepartment(department.id);
+      const res = await ACTIONS[kind].remove(department.id);
       if (!res.ok) setError(res.error);
     });
   }
@@ -102,7 +119,7 @@ function DepartmentItem({ department }: { department: Row }) {
       {editing ? (
         <form onSubmit={save} className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Input
-            aria-label={t("departments.newName")}
+            aria-label={t(`${kind}.newName`)}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
@@ -131,17 +148,19 @@ function DepartmentItem({ department }: { department: Row }) {
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{department.name}</p>
-            <p className="text-xs text-muted-foreground">{tn("departments.users", department.userCount)}</p>
+            {department.userCount !== undefined && (
+              <p className="text-xs text-muted-foreground">{tn("departments.users", department.userCount)}</p>
+            )}
           </div>
           <Button
             size="sm"
             variant="ghost"
             disabled={pending}
             onClick={() => setEditing(true)}
-            title={t("departments.rename")}
+            title={t(`${kind}.rename`)}
           >
             <Pencil />
-            <span className="sr-only">{t("departments.rename")}</span>
+            <span className="sr-only">{t(`${kind}.rename`)}</span>
           </Button>
           <Button
             size="sm"
@@ -149,10 +168,10 @@ function DepartmentItem({ department }: { department: Row }) {
             className="text-destructive hover:text-destructive"
             disabled={pending}
             onClick={remove}
-            title={t("departments.delete")}
+            title={t(`${kind}.delete`)}
           >
             <Trash2 />
-            <span className="sr-only">{t("departments.delete")}</span>
+            <span className="sr-only">{t(`${kind}.delete`)}</span>
           </Button>
         </div>
       )}

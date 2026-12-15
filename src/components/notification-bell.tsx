@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, UserPlus, Undo2 } from "lucide-react";
+import { Bell, TriangleAlert, UserPlus, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { timeAgo } from "@/lib/time";
@@ -105,14 +105,21 @@ export function NotificationBell() {
                       className={cn(
                         "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full",
                         n.type === "rejected" ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
+                          : n.type === "problem" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
                           : "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
                       )}
                     >
-                      {n.type === "rejected" ? <Undo2 className="size-3.5" /> : <UserPlus className="size-3.5" />}
+                      {n.type === "rejected" ? (
+                        <Undo2 className="size-3.5" />
+                      ) : n.type === "problem" ? (
+                        <TriangleAlert className="size-3.5" />
+                      ) : (
+                        <UserPlus className="size-3.5" />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block">
-                        {n.type === "rejected" ? t("bell.rejected") : t("bell.assigned")}
+                        {n.type === "rejected" ? t("bell.rejected") : n.type === "problem" ? t("bell.problem") : t("bell.assigned")}
                       </span>
                       <span className="block truncate font-medium">{n.task_title || t("bell.fallbackTitle")}</span>
                       <span className="block text-xs text-muted-foreground">{timeAgo(n.created_at, locale, t("history.justNow"))}</span>

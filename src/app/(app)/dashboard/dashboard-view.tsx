@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bell, Undo2 } from "lucide-react";
+import { ArrowRight, Bell, TriangleAlert, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { timeAgo } from "@/lib/time";
@@ -279,14 +279,26 @@ function MineView({ data, me, today }: { data: DashboardData; me: { id: string; 
                       <span
                         className={cn(
                           "flex size-7 shrink-0 items-center justify-center rounded-full",
-                          n.type === "rejected" ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300" : "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
+                          n.type === "rejected" ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
+                            : n.type === "problem" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                            : "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
                         )}
                       >
-                        {n.type === "rejected" ? <Undo2 className="size-3.5" /> : <Bell className="size-3.5" />}
+                        {n.type === "rejected" ? (
+                          <Undo2 className="size-3.5" />
+                        ) : n.type === "problem" ? (
+                          <TriangleAlert className="size-3.5" />
+                        ) : (
+                          <Bell className="size-3.5" />
+                        )}
                       </span>
                       <span className="min-w-0">
                         <span className="block text-xs text-muted-foreground">
-                          {n.type === "rejected" ? t("dashboard.attnRejected") : t("dashboard.attnAssigned")}
+                          {n.type === "rejected"
+                            ? t("dashboard.attnRejected")
+                            : n.type === "problem"
+                              ? t("dashboard.attnProblem")
+                              : t("dashboard.attnAssigned")}
                         </span>
                         <span className="block truncate text-sm font-medium">
                           {n.task.number != null && <span className="mr-1 font-normal text-muted-foreground">#{n.task.number}</span>}

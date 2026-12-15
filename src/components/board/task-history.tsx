@@ -66,11 +66,16 @@ export function describe(a: Activity, people: Map<string, Person>, t: Translator
       return t("history.attached", { file: String(a.details.file ?? "") });
     case "detached":
       return t("history.detached", { file: String(a.details.file ?? "") });
+    case "problem":
+      return t("history.problem", { text: String(a.details.text ?? "") });
+    case "problem_solved":
+      return t("history.problemSolved");
     case "edited": {
       const fields = Array.isArray(a.details.fields) ? (a.details.fields as string[]) : [];
       const label = (f: string) =>
         f === "due date" ? t("history.fields.dueDate")
-        : f === "title" || f === "description" || f === "priority" || f === "labels" || f === "checklist" ? t(`history.fields.${f}`)
+        : f === "title" || f === "description" || f === "priority" || f === "labels" || f === "checklist" || f === "basis"
+          ? t(`history.fields.${f}`)
         : f;
       return fields.length
         ? t("history.editedFields", { fields: fields.map(label).join(", ") })

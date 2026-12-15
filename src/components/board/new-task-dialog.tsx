@@ -7,14 +7,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { Person, TeamLabel } from "@/lib/types";
+import type { Person, TaskBasis, TeamLabel } from "@/lib/types";
 import { CHIP, isColor } from "@/components/personal/palette";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { createTask, type CreateTaskResult } from "@/app/(app)/actions";
 import { Avatar } from "./avatar";
 
-export function NewTaskDialog({ people, labels = [] }: { people: Person[]; labels?: TeamLabel[] }) {
+export function NewTaskDialog({
+  people,
+  labels = [],
+  bases = null,
+}: {
+  people: Person[];
+  labels?: TeamLabel[];
+  /** null before script 0019: no basis or problem fields. */
+  bases?: TaskBasis[] | null;
+}) {
   const { t, tn, tr } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -100,6 +109,20 @@ export function NewTaskDialog({ people, labels = [] }: { people: Person[]; label
             </div>
           </div>
 
+          {bases && (
+            <div className="space-y-2">
+              <Label htmlFor="task-basis">{t("bases.label")}</Label>
+              <Select id="task-basis" name="basis_id" defaultValue="">
+                <option value="">{t("bases.none")}</option>
+                {bases.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+
           {labels.length > 0 && (
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">{t("board.labels")}</legend>
@@ -169,6 +192,16 @@ export function NewTaskDialog({ people, labels = [] }: { people: Person[]; label
                 : t("newTask.startsUnassigned")}
             </p>
           </fieldset>
+
+          {bases && (
+            <div className="space-y-2">
+              <Label htmlFor="task-problem">
+                {t("problem.title")}{" "}
+                <span className="font-normal text-muted-foreground">{t("problem.optional")}</span>
+              </Label>
+              <Textarea id="task-problem" name="problem" maxLength={500} rows={2} placeholder={t("problem.placeholder")} />
+            </div>
+          )}
 
           {state && !state.ok && (
             <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">

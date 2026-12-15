@@ -42,7 +42,16 @@ export type Task = {
   attachments_count: number;
   /** Column (step) inside the task's stage; null = the stage's first column. */
   column_id: string | null;
+  /** Basis type (Асос), from the admin's list. Null when none or before script 0019. */
+  basis_id: string | null;
+  /** Open problem written by someone on the task; null when there is none. */
+  problem: string | null;
+  problem_by: string | null;
+  problem_at: string | null;
 };
+
+/** A basis type (Асос) a manager can pick for a task. */
+export type TaskBasis = { id: string; name: string };
 
 /** A board column: one of a stage's steps. Each stage has one built-in column. */
 export type BoardColumn = {
@@ -97,7 +106,9 @@ export type ActivityAction =
   | "rejected"
   | "edited"
   | "attached"
-  | "detached";
+  | "detached"
+  | "problem"
+  | "problem_solved";
 
 export type Activity = {
   id: number;
@@ -126,7 +137,7 @@ export const COLUMNS: { status: TaskStatus }[] = [
 export type AppNotification = {
   id: string;
   task_id: string;
-  type: "assigned" | "rejected";
+  type: "assigned" | "rejected" | "problem";
   is_read: boolean;
   created_at: string;
   task_title: string;

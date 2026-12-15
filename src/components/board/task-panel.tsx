@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Trash2, X } from "lucide-react";
+import { Trash2, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import type { BoardColumn, Person, Task, TaskPriority, TeamLabel } from "@/lib/types";
+import type { BoardColumn, Person, Task, TaskBasis, TaskPriority, TeamLabel } from "@/lib/types";
 import { CHIP, isColor } from "@/components/personal/palette";
 import { useT } from "@/i18n/client";
 import { useConfirm } from "@/components/confirm-dialog";
 import {
   canEdit,
   canGrab,
+  canReportProblem,
   canJoin,
   canLeave,
   availableMoves,
@@ -23,7 +24,7 @@ import {
   isAssignee,
   type Me,
 } from "@/lib/rules";
-import { deleteTask, rejectTask, setTaskLabels, updateTask } from "@/app/(app)/task-actions";
+import { deleteTask, rejectTask, setTaskBasis, setTaskLabels, setTaskProblem, updateTask } from "@/app/(app)/task-actions";
 import type { BoardActions } from "./board";
 import { Avatar } from "./avatar";
 import { DueDate } from "./due-date";
@@ -40,6 +41,7 @@ const PRIORITY_DOT = {
 export function TaskPanel({
   columns,
   labels,
+  bases = null,
   task,
   people,
   me,
@@ -49,6 +51,8 @@ export function TaskPanel({
 }: {
   columns: BoardColumn[];
   labels: TeamLabel[];
+  /** null before script 0019: no basis or problem fields. */
+  bases?: TaskBasis[] | null;
   task: Task | null;
   people: Map<string, Person>;
   me: Me;
@@ -80,6 +84,7 @@ export function TaskPanel({
         <PanelBody
           columns={columns}
           labels={labels}
+          bases={bases}
           key={task.id + String(startInRejectMode)}
           task={task}
           people={people}
@@ -96,6 +101,7 @@ export function TaskPanel({
 function PanelBody({
   columns,
   labels,
+  bases,
   task,
   people,
   me,
@@ -105,6 +111,7 @@ function PanelBody({
 }: {
   columns: BoardColumn[];
   labels: TeamLabel[];
+  bases: TaskBasis[] | null;
   task: Task;
   people: Map<string, Person>;
   me: Me;
@@ -155,7 +162,7 @@ function PanelBody({
 
       <div className="flex-1 space-y-6 overflow-y-auto p-5">
         {mode === "edit" ? (
-          <EditForm task={task} actions={actions} done={() => setMode("view")} />
+          <EditForm task={task} bases={bases} actions={actions} done={() => setMode("view")} />
         ) : (
           <>
             {task.description ? (
@@ -163,6 +170,8 @@ function PanelBody({
             ) : (
               <p className="text-sm text-muted-foreground italic">{t("panel.noDescription")}</p>
             )}
+
+            {bases && <ProblemBox task={task} people={people} me={me} actions={actions} />}
 
             {/* Labels: managers toggle them, everyone sees them */}
             {(labels.length > 0 && (canEdit(me) || task.label_ids.length > 0)) && (
@@ -306,6 +315,12 @@ function PanelBody({
             )}
 
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              {bases && (
+                <>
+                  <dt>{t("bases.label")}</dt>
+                  <dd>{bases.find((b) => b.id === task.basis_id)?.name ?? "—"}</dd>
+                </>
+              )}
               <dt>{t("panel.createdBy")}</dt>
               <dd>{creator?.full_name ?? t("common.unknown")}</dd>
               <dt>{t("panel.created")}</dt>
@@ -396,10 +411,12 @@ function RejectForm({
 
 function EditForm({
   task,
+  bases,
   actions,
   done,
 }: {
   task: Task;
+  bases: TaskBasis[] | null;
   actions: BoardActions;
   done: () => void;
 }) {
@@ -408,6 +425,7 @@ function EditForm({
   const [description, setDescription] = useState(task.description ?? "");
   const [priority, setPriority] = useState<TaskPriority>(task.priority);
   const [dueDate, setDueDate] = useState(task.due_date ?? "");
+  const [basisId, setBasisId] = useState(task.basis_id ?? "");
   const [busy, setBusy] = useState(false);
 
   return (
@@ -416,9 +434,11 @@ function EditForm({
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
-        const ok = await actions.run(() =>
-          updateTask(task.id, { title, description, priority, dueDate })
-        );
+        const ok = await actions.run(async () => {
+          const res = await updateTask(task.id, { title, description, priority, dueDate });
+          if (!res.ok || !bases || basisId === (task.basis_id ?? "")) return res;
+          return setTaskBasis(task.id, basisId);
+        });
         setBusy(false);
         if (ok) done();
       }}
@@ -461,6 +481,19 @@ function EditForm({
           <Input id="edit-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
         </div>
       </div>
+      {bases && (
+        <div className="space-y-2">
+          <Label htmlFor="edit-basis">{t("bases.label")}</Label>
+          <Select id="edit-basis" value={basisId} onChange={(e) => setBasisId(e.target.value)}>
+            <option value="">{t("bases.none")}</option>
+            {bases.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
       <div className="flex gap-2">
         <Button type="submit" disabled={busy}>
           {busy ? t("common.saving") : t("panel.saveChanges")}
@@ -470,5 +503,127 @@ function EditForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** The task's open problem: shown to everyone, written / cleared by managers and people on the task. */
+function ProblemBox({
+  task,
+  people,
+  me,
+  actions,
+}: {
+  task: Task;
+  people: Map<string, Person>;
+  me: Me;
+  actions: BoardActions;
+}) {
+  const { t, locale } = useT();
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(task.problem ?? "");
+  const [busy, setBusy] = useState(false);
+  const allowed = canReportProblem(task, me);
+  const author = task.problem_by ? people.get(task.problem_by) : undefined;
+
+  async function save(value: string) {
+    setBusy(true);
+    const ok = await actions.run(() => setTaskProblem(task.id, value));
+    setBusy(false);
+    if (ok) setEditing(false);
+  }
+
+  if (editing) {
+    return (
+      <form
+        className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save(text);
+        }}
+      >
+        <Label htmlFor="problem-text">{t("problem.title")}</Label>
+        <Textarea
+          id="problem-text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={3}
+          maxLength={500}
+          autoFocus
+          placeholder={t("problem.placeholder")}
+          className="bg-card"
+        />
+        <p className="text-xs text-muted-foreground">{t("problem.hint")}</p>
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" disabled={busy || !text.trim()}>
+            {busy ? t("common.saving") : t("common.save")}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => {
+              setEditing(false);
+              setText(task.problem ?? "");
+            }}
+          >
+            {t("common.cancel")}
+          </Button>
+        </div>
+      </form>
+    );
+  }
+
+  if (!task.problem) {
+    if (!allowed || task.status === "done") return null;
+    return (
+      <Button
+        size="sm"
+        variant="outline"
+        className="text-amber-800 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200"
+        onClick={() => {
+          setText("");
+          setEditing(true);
+        }}
+      >
+        <TriangleAlert /> {t("problem.report")}
+      </Button>
+    );
+  }
+
+  return (
+    <section className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+      <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+        <TriangleAlert className="size-4" aria-hidden /> {t("problem.title")}
+      </h3>
+      <p className="text-sm whitespace-pre-wrap break-words">{task.problem}</p>
+      <p className="text-xs text-amber-800/80 dark:text-amber-200/70">
+        {t("problem.by", {
+          name: author?.full_name ?? t("common.unknown"),
+          date: task.problem_at ? new Date(task.problem_at).toLocaleDateString(locale) : "",
+        })}
+      </p>
+      {allowed && (
+        <div className="flex gap-2">
+          {task.status !== "done" && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="bg-card"
+              disabled={busy}
+              onClick={() => {
+                setText(task.problem ?? "");
+                setEditing(true);
+              }}
+            >
+              {t("common.edit")}
+            </Button>
+          )}
+          <Button size="sm" variant="outline" className="bg-card" disabled={busy} onClick={() => save("")}>
+            {t("problem.solved")}
+          </Button>
+        </div>
+      )}
+    </section>
   );
 }

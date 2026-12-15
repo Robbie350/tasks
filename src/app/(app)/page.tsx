@@ -5,7 +5,7 @@ import { getBoardData } from "@/lib/board";
 
 export default async function BoardPage({ searchParams }: { searchParams: Promise<{ task?: string }> }) {
   const profile = await requireProfile();
-  const { tasks, people, unreadTaskIds, labels, archivedCount, columns } = await getBoardData();
+  const { tasks, people, unreadTaskIds, labels, archivedCount, columns, bases } = await getBoardData();
   const openTaskId = (await searchParams).task;
 
   return (
@@ -17,9 +17,10 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         me={{ id: profile.id, role: profile.role }}
         unreadTaskIds={unreadTaskIds}
         labels={labels}
+        bases={bases}
         archivedCount={archivedCount}
         initialOpenId={openTaskId && tasks.some((x) => x.id === openTaskId) ? openTaskId : undefined}
-        toolbarEnd={profile.role === "manager" ? <NewTaskDialog people={people} labels={labels} /> : null}
+        toolbarEnd={profile.role === "manager" ? <NewTaskDialog people={people} labels={labels} bases={bases} /> : null}
       />
     </main>
   );

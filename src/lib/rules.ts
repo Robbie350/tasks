@@ -32,6 +32,11 @@ export function canEdit(me: Me) {
   return me.role === "manager";
 }
 
+/** Write or clear the task's problem: managers and people on the task. */
+export function canReportProblem(task: Task, me: Me) {
+  return me.role === "manager" || (me.role === "specialist" && isAssignee(task, me));
+}
+
 // ---------------------------------------------------------------------------
 // Columns (steps). `columns` must be in board order (stage, then position).
 // ---------------------------------------------------------------------------

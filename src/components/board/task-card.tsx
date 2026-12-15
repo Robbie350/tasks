@@ -1,7 +1,7 @@
 "use client";
 
 import { useDraggable } from "@dnd-kit/core";
-import { CheckSquare, MessageSquare, Paperclip } from "lucide-react";
+import { CheckSquare, MessageSquare, Paperclip, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Person, Task, TeamLabel } from "@/lib/types";
@@ -97,6 +97,19 @@ export function TaskCard({
         {task.title}
       </button>
       <span className="sr-only">{t("priority.label", { priority: t(`priority.${task.priority}`) })}</span>
+
+      {task.problem && (
+        <p
+          className="mt-2 flex items-start gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+          title={task.problem}
+        >
+          <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+          <span className="line-clamp-2 break-words">
+            <span className="sr-only">{t("problem.title")}: </span>
+            {task.problem}
+          </span>
+        </p>
+      )}
 
       {(assignees.length > 0 || task.due_date || task.notes_count > 0 || task.checklist.length > 0 || task.attachments_count > 0) && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getI18n } from "@/i18n/server";
 import { ARCHIVE_PAGE_SIZE, parseArchiveQuery, queryArchive } from "@/lib/archive";
 import { sortColumns } from "@/lib/board";
-import { STAGE_ORDER, type BoardColumn, type Person, type TeamLabel } from "@/lib/types";
+import { STAGE_ORDER, type BoardColumn, type Person, type TaskBasis, type TeamLabel } from "@/lib/types";
 import { ArchiveView } from "./archive-view";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,11 +21,12 @@ export default async function ArchivePage({
   const query = parseArchiveQuery(await searchParams);
   const supabase = await createClient();
 
-  const [result, peopleRes, labelsRes, columnsRes] = await Promise.all([
+  const [result, peopleRes, labelsRes, columnsRes, basesRes] = await Promise.all([
     queryArchive(query),
     supabase.from("profiles").select("id, full_name, role, is_active, avatar_url").order("full_name").returns<Person[]>(),
     supabase.from("task_labels").select("id, name, color").order("name").returns<TeamLabel[]>(),
     supabase.from("board_columns").select("id, stage, title, position, is_builtin").returns<BoardColumn[]>(),
+    supabase.from("task_bases").select("id, name").order("name").returns<TaskBasis[]>(),
   ]);
 
   const columns = sortColumns(
@@ -44,6 +45,7 @@ export default async function ArchivePage({
       people={peopleRes.data ?? []}
       labels={labelsRes.error ? [] : (labelsRes.data ?? [])}
       columns={columns}
+      bases={basesRes.error ? null : (basesRes.data ?? [])}
       me={{ id: profile.id, role: profile.role }}
     />
   );

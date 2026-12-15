@@ -7,11 +7,30 @@ import {
   type Person,
   type Task,
   type TaskPriority,
+  type TaskBasis,
   type TaskStatus,
   type TeamLabel,
 } from "@/lib/types";
 
-type TaskRow = Omit<Task, "number" | "assignee_ids" | "notes_count" | "label_ids" | "done_at" | "checklist" | "attachments_count" | "column_id"> & {
+type TaskRow = Omit<
+  Task,
+  | "number"
+  | "assignee_ids"
+  | "notes_count"
+  | "label_ids"
+  | "done_at"
+  | "checklist"
+  | "attachments_count"
+  | "column_id"
+  | "basis_id"
+  | "problem"
+  | "problem_by"
+  | "problem_at"
+> & {
+  basis_id?: string | null;
+  problem?: string | null;
+  problem_by?: string | null;
+  problem_at?: string | null;
   column_id?: string | null;
   number?: number | null;
   task_assignees: { user_id: string }[];
@@ -22,8 +41,9 @@ type TaskRow = Omit<Task, "number" | "assignee_ids" | "notes_count" | "label_ids
   done_at?: string | null;
 };
 
-export const TASK_COLUMNS =
-  "id, number, title, description, status, priority, due_date, position, created_by, created_at, label_ids, done_at, checklist, column_id, task_assignees(user_id), task_notes(count), task_attachments(count)";
+// "*" takes every task column that exists, so columns from a newer script
+// (basis, problem...) simply appear once it has been run.
+export const TASK_COLUMNS = "*, task_assignees(user_id), task_notes(count), task_attachments(count)";
 
 /** The original columns (steps 4-6). Used when newer database scripts haven't been run yet. */
 export const BASE_TASK_COLUMNS =
@@ -54,6 +74,10 @@ export function toTask({ task_assignees, task_notes, task_attachments, ...t }: T
     attachments_count: task_attachments?.[0]?.count ?? 0,
     column_id: t.column_id ?? null,
     number: t.number ?? null,
+    basis_id: t.basis_id ?? null,
+    problem: t.problem ?? null,
+    problem_by: t.problem_by ?? null,
+    problem_at: t.problem_at ?? null,
   };
 }
 
@@ -69,11 +93,13 @@ export async function getBoardData(): Promise<{
   unreadTaskIds: string[];
   archivedCount: number;
   columns: BoardColumn[];
+  /** null before script 0019: no basis field anywhere. */
+  bases: TaskBasis[] | null;
 }> {
   const supabase = await createClient();
   const cutoff = archiveCutoff();
 
-  const [firstTasksRes, peopleRes, unreadRes, labelsRes, archivedRes, columnsRes] = await Promise.all([
+  const [firstTasksRes, peopleRes, unreadRes, labelsRes, archivedRes, columnsRes, basesRes] = await Promise.all([
     supabase
       .from("tasks")
       .select(TASK_COLUMNS)
@@ -95,6 +121,7 @@ export async function getBoardData(): Promise<{
       .eq("status", "done")
       .lt("done_at", cutoff),
     supabase.from("board_columns").select("id, stage, title, position, is_builtin").returns<BoardColumn[]>(),
+    supabase.from("task_bases").select("id, name").order("name").returns<TaskBasis[]>(),
   ]);
 
   // If a newer database script hasn't been run, fall back to the basic columns
@@ -116,6 +143,7 @@ export async function getBoardData(): Promise<{
     labels: labelsRes.error ? [] : (labelsRes.data ?? []),
     unreadTaskIds,
     archivedCount: archivedRes.count ?? 0,
+    bases: basesRes.error ? null : (basesRes.data ?? []),
     columns: sortColumns(
       columnsRes.error || !columnsRes.data?.length
         ? // Before the columns script runs: one built-in column per stage.

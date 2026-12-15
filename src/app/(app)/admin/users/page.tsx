@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { getI18n } from "@/i18n/server";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { Department, Profile } from "@/lib/types";
+import type { Department, Profile, TaskBasis } from "@/lib/types";
 import { AddUserForm } from "./add-user-form";
-import { DepartmentsSection } from "./departments-section";
+import { NamedListSection } from "./named-list-section";
 import { UserRow } from "./user-row";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,6 +32,14 @@ export default async function UsersPage() {
     .order("name")
     .returns<Department[]>();
   const departments = departmentsError ? null : (departmentRows ?? []);
+
+  // null when script 0019 hasn't been run yet.
+  const { data: basisRows, error: basesError } = await supabase
+    .from("task_bases")
+    .select("id, name")
+    .order("name")
+    .returns<TaskBasis[]>();
+  const bases = basesError ? null : (basisRows ?? []);
 
   const activeCount = users?.filter((u) => u.is_active).length ?? 0;
 
@@ -74,8 +82,9 @@ export default async function UsersPage() {
       )}
 
       {departments ? (
-        <DepartmentsSection
-          departments={departments.map((d) => ({
+        <NamedListSection
+          kind="departments"
+          items={departments.map((d) => ({
             ...d,
             userCount: users?.filter((u) => u.department_id === d.id).length ?? 0,
           }))}
@@ -83,6 +92,14 @@ export default async function UsersPage() {
       ) : (
         <p className="rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
           {t("departments.needsScript")}
+        </p>
+      )}
+
+      {bases ? (
+        <NamedListSection kind="bases" items={bases} />
+      ) : (
+        <p className="rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
+          {t("bases.needsScript")}
         </p>
       )}
     </main>

@@ -4,7 +4,7 @@ import { BASE_TASK_COLUMNS, TASK_COLUMNS, isMissingSchema, sortColumns, toTask }
 import { STAGE_ORDER, type Activity, type BoardColumn, type Person, type Task } from "@/lib/types";
 
 export type ActivityRow = Activity & { task_number: number | null; task_title: string };
-export type Notice = { task_id: string; type: "assigned" | "rejected"; created_at: string };
+export type Notice = { task_id: string; type: "assigned" | "rejected" | "problem"; created_at: string };
 
 export type DashboardData = {
   openTasks: Task[];

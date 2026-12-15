@@ -55,7 +55,7 @@ export async function getSetting(key: string): Promise<string | null> {
 }
 
 /**
- * Sends Telegram messages for new notifications (assigned / rejected).
+ * Sends Telegram messages for new notifications (assigned / rejected / problem).
  * Safe to call often and from several places: rows are claimed atomically,
  * so each notification is sent at most once.
  */
@@ -74,8 +74,12 @@ export async function sendTaskNotifications(): Promise<void> {
       const { t } = createTranslator(locale, await loadMessages(locale));
       const title = escapeHtml(row.task_title);
       let text =
-        row.type === "rejected" ? t("telegram.rejected", { title }) : t("telegram.assigned", { title });
-      if (row.type === "rejected" && row.note) {
+        row.type === "rejected"
+          ? t("telegram.rejected", { title })
+          : row.type === "problem"
+            ? t("telegram.problem", { title })
+            : t("telegram.assigned", { title });
+      if ((row.type === "rejected" || row.type === "problem") && row.note) {
         text += `\n\n<i>${escapeHtml(row.note.slice(0, 600))}</i>`;
       }
       await botApi("sendMessage", {

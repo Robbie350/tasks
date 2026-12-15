@@ -16,7 +16,7 @@ import { formatDay } from "@/lib/time";
 import { useT } from "@/i18n/client";
 import type { ArchiveQuery } from "@/lib/archive";
 import type { Me } from "@/lib/rules";
-import type { BoardColumn, Person, Task, TeamLabel } from "@/lib/types";
+import type { BoardColumn, Person, Task, TaskBasis, TeamLabel } from "@/lib/types";
 import type { ActionResult } from "@/app/(app)/task-actions";
 
 const PRIORITY_DOT = { low: "bg-zinc-300", medium: "bg-amber-400", high: "bg-red-500" } as const;
@@ -30,6 +30,7 @@ export function ArchiveView({
   people,
   labels,
   columns,
+  bases,
   me,
 }: {
   query: ArchiveQuery;
@@ -40,6 +41,7 @@ export function ArchiveView({
   people: Person[];
   labels: TeamLabel[];
   columns: BoardColumn[];
+  bases: TaskBasis[] | null;
   me: Me;
 }) {
   const { t, tn, tr } = useT();
@@ -306,6 +308,7 @@ export function ArchiveView({
       <TaskPanel
         columns={columns}
         labels={labels}
+        bases={bases}
         task={openTask}
         people={peopleById}
         me={me}

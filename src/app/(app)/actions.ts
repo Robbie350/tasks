@@ -24,12 +24,15 @@ export async function createTask(
   const dueDate = String(formData.get("due_date") ?? "");
   const assigneeIds = formData.getAll("assignees").map(String);
   const labelIds = formData.getAll("labels").map(String);
+  const basisId = String(formData.get("basis_id") ?? "");
+  const problem = String(formData.get("problem") ?? "").trim();
 
   if (!title) return { ok: false, error: "Give the task a title." };
   if (title.length > 200) return { ok: false, error: "Keep the title under 200 characters." };
   if (!PRIORITIES.includes(priority)) return { ok: false, error: "Choose a priority." };
   if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate))
     return { ok: false, error: "That due date isn't valid." };
+  if (problem.length > 500) return { ok: false, error: "A problem can have up to 500 characters." };
 
   let newNumber: number | null = null;
   try {
@@ -40,6 +43,9 @@ export async function createTask(
       p_priority: priority,
       p_due_date: dueDate || null,
       p_assignee_ids: assigneeIds,
+      // Only sent when filled in, so creating tasks keeps working before script 0019.
+      ...(basisId ? { p_basis_id: basisId } : {}),
+      ...(problem ? { p_problem: problem } : {}),
     });
     if (error) return { ok: false, error: error.message };
     if (labelIds.length > 0 && taskId) {

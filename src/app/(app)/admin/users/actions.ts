@@ -216,10 +216,11 @@ export async function deleteUser(userId: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Departments. The database functions check that the caller is the admin.
+// Departments and task basis types. The database functions check that the
+// caller is the admin.
 // ---------------------------------------------------------------------------
 
-async function callDepartment(fn: string, args: Record<string, unknown>): Promise<ActionResult> {
+async function callList(fn: string, args: Record<string, unknown>): Promise<ActionResult> {
   return run(async () => {
     const supabase = await createClient();
     const { error } = await supabase.rpc(fn, args);
@@ -230,13 +231,25 @@ async function callDepartment(fn: string, args: Record<string, unknown>): Promis
 }
 
 export async function addDepartment(name: string) {
-  return callDepartment("add_department", { p_name: name.trim().slice(0, 80) });
+  return callList("add_department", { p_name: name.trim().slice(0, 80) });
 }
 
 export async function renameDepartment(id: string, name: string) {
-  return callDepartment("rename_department", { p_id: id, p_name: name.trim().slice(0, 80) });
+  return callList("rename_department", { p_id: id, p_name: name.trim().slice(0, 80) });
 }
 
 export async function deleteDepartment(id: string) {
-  return callDepartment("delete_department", { p_id: id });
+  return callList("delete_department", { p_id: id });
+}
+
+export async function addTaskBasis(name: string) {
+  return callList("add_task_basis", { p_name: name.trim().slice(0, 80) });
+}
+
+export async function renameTaskBasis(id: string, name: string) {
+  return callList("rename_task_basis", { p_id: id, p_name: name.trim().slice(0, 80) });
+}
+
+export async function deleteTaskBasis(id: string) {
+  return callList("delete_task_basis", { p_id: id });
 }
