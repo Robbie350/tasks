@@ -6,24 +6,40 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import type { Profile } from "@/lib/types";
+import type { Department, Profile } from "@/lib/types";
 import { useT } from "@/i18n/client";
 import { useConfirm } from "@/components/confirm-dialog";
 import { deleteUser, setUserActive, updateUser, type ActionResult } from "./actions";
 
-export function UserRow({ user, isSelf }: { user: Profile; isSelf: boolean }) {
+export function UserRow({
+  user,
+  isSelf,
+  departments,
+}: {
+  user: Profile;
+  isSelf: boolean;
+  /** null when the departments script hasn't run: no department column. */
+  departments: Department[] | null;
+}) {
   const { t, tr } = useT();
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState(user.full_name);
   const [role, setRole] = useState<string>(user.role);
+  const [departmentId, setDepartmentId] = useState(user.department_id ?? "");
+  const departmentName = departments?.find((d) => d.id === user.department_id)?.name;
   const [newPassword, setNewPassword] = useState("");
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, startTransition] = useTransition();
 
   function save() {
     startTransition(async () => {
-      const res = await updateUser(user.id, { fullName, role, newPassword });
+      const res = await updateUser(user.id, {
+        fullName,
+        role,
+        newPassword,
+        departmentId: departments ? departmentId : undefined,
+      });
       setResult(res);
       if (res.ok) {
         setEditing(false);
@@ -70,6 +86,7 @@ export function UserRow({ user, isSelf }: { user: Profile; isSelf: boolean }) {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             maxLength={100}
+            className="min-w-40"
           />
         </td>
         <td className="px-4 py-3 align-top">
@@ -90,12 +107,30 @@ export function UserRow({ user, isSelf }: { user: Profile; isSelf: boolean }) {
             onChange={(e) => setRole(e.target.value)}
             disabled={isSelf}
             title={isSelf ? t("users.cantChangeOwnRole") : undefined}
+            className="min-w-32"
           >
             <option value="specialist">{t("roles.specialist")}</option>
             <option value="manager">{t("roles.manager")}</option>
             <option value="admin">{t("roles.admin")}</option>
           </Select>
         </td>
+        {departments && (
+          <td className="px-4 py-3 align-top">
+            <Select
+              aria-label={t("users.department")}
+              value={departmentId}
+              onChange={(e) => setDepartmentId(e.target.value)}
+              className="min-w-44"
+            >
+              <option value="">{t("users.noDepartment")}</option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+          </td>
+        )}
         <td className="px-4 py-3 align-top" />
         <td className="px-4 py-3 text-right align-top">
           <div className="flex justify-end gap-2">
@@ -110,6 +145,7 @@ export function UserRow({ user, isSelf }: { user: Profile; isSelf: boolean }) {
                 setEditing(false);
                 setFullName(user.full_name);
                 setRole(user.role);
+                setDepartmentId(user.department_id ?? "");
                 setNewPassword("");
                 setResult(null);
               }}
@@ -133,6 +169,11 @@ export function UserRow({ user, isSelf }: { user: Profile; isSelf: boolean }) {
       <td className="px-4 py-3">
         <Badge variant={user.role}>{t(`roles.${user.role}`)}</Badge>
       </td>
+      {departments && (
+        <td className="px-4 py-3">
+          {departmentName ?? <span className="text-muted-foreground">—</span>}
+        </td>
+      )}
       <td className="px-4 py-3">
         <Badge variant={user.is_active ? "active" : "inactive"}>
           {user.is_active ? t("users.active") : t("users.inactive")}

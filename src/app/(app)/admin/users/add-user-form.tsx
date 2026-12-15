@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { useT } from "@/i18n/client";
+import type { Department } from "@/lib/types";
 import { createUser, type ActionResult } from "./actions";
 
 function generatePassword() {
@@ -14,7 +15,7 @@ function generatePassword() {
   return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 }
 
-export function AddUserForm() {
+export function AddUserForm({ departments }: { departments: Department[] | null }) {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const { t, tr } = useT();
@@ -66,6 +67,22 @@ export function AddUserForm() {
             <option value="admin">{t("roles.admin")}</option>
           </Select>
         </div>
+        {departments && (
+          <div className="space-y-2">
+            <Label htmlFor="new-department">{t("users.department")}</Label>
+            <Select id="new-department" name="department_id" defaultValue="">
+              <option value="">{t("users.noDepartment")}</option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+            {departments.length === 0 && (
+              <p className="text-xs text-muted-foreground">{t("users.noDepartmentsYet")}</p>
+            )}
+          </div>
+        )}
         <div className="space-y-2">
           <Label htmlFor="new-password">{t("users.startPassword")}</Label>
           <div className="flex gap-2">

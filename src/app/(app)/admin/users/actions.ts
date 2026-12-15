@@ -29,6 +29,22 @@ function isRole(value: unknown): value is Role {
   return typeof value === "string" && (ROLES as string[]).includes(value);
 }
 
+/**
+ * A department id from a form: "" means none. Returns undefined when the form
+ * had no department field (the departments script hasn't run yet), so the
+ * profile update leaves the column alone.
+ */
+async function readDepartment(
+  admin: ReturnType<typeof createAdminClient>,
+  value: unknown
+): Promise<{ ok: true; id: string | null | undefined } | { ok: false }> {
+  if (value === undefined || value === null) return { ok: true, id: undefined };
+  const id = String(value);
+  if (!id) return { ok: true, id: null };
+  const { data } = await admin.from("departments").select("id").eq("id", id).maybeSingle();
+  return data ? { ok: true, id } : { ok: false };
+}
+
 function fail(error: string): ActionResult {
   return { ok: false, error };
 }
@@ -59,6 +75,9 @@ export async function createUser(_prev: ActionResult | null, formData: FormData)
       return fail(`The password needs at least ${MIN_PASSWORD} characters.`);
 
     const admin = createAdminClient();
+    const department = await readDepartment(admin, formData.get("department_id") ?? undefined);
+    if (!department.ok) return fail("That department no longer exists. Reload the page.");
+
     const { data: created, error } = await admin.auth.admin.createUser({
       email,
       password,
@@ -81,7 +100,11 @@ export async function createUser(_prev: ActionResult | null, formData: FormData)
     // (and name) to the profile directly, as updateUser does.
     const { error: profileError } = await admin
       .from("profiles")
-      .update({ full_name: fullName, role })
+      .update({
+        full_name: fullName,
+        role,
+        ...(department.id !== undefined ? { department_id: department.id } : {}),
+      })
       .eq("id", created.user.id);
     if (profileError) {
       revalidatePath("/admin/users");
@@ -95,7 +118,7 @@ export async function createUser(_prev: ActionResult | null, formData: FormData)
 
 export async function updateUser(
   userId: string,
-  input: { fullName: string; role: string; newPassword?: string }
+  input: { fullName: string; role: string; newPassword?: string; departmentId?: string }
 ) {
   return run(async () => {
     const me = await requireAdmin();
@@ -112,6 +135,8 @@ export async function updateUser(
     }
 
     const admin = createAdminClient();
+    const department = await readDepartment(admin, input.departmentId);
+    if (!department.ok) return fail("That department no longer exists. Reload the page.");
 
     const { error: authError } = await admin.auth.admin.updateUserById(userId, {
       app_metadata: { role: input.role, full_name: fullName },
@@ -122,7 +147,11 @@ export async function updateUser(
 
     const { error } = await admin
       .from("profiles")
-      .update({ full_name: fullName, role: input.role })
+      .update({
+        full_name: fullName,
+        role: input.role,
+        ...(department.id !== undefined ? { department_id: department.id } : {}),
+      })
       .eq("id", userId);
     if (error) return fail(error.message);
 
@@ -184,4 +213,30 @@ export async function deleteUser(userId: string) {
     revalidatePath("/", "layout");
     return { ok: true, message: "User deleted." };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Departments. The database functions check that the caller is the admin.
+// ---------------------------------------------------------------------------
+
+async function callDepartment(fn: string, args: Record<string, unknown>): Promise<ActionResult> {
+  return run(async () => {
+    const supabase = await createClient();
+    const { error } = await supabase.rpc(fn, args);
+    if (error) return fail(error.message);
+    revalidatePath("/admin/users");
+    return { ok: true };
+  });
+}
+
+export async function addDepartment(name: string) {
+  return callDepartment("add_department", { p_name: name.trim().slice(0, 80) });
+}
+
+export async function renameDepartment(id: string, name: string) {
+  return callDepartment("rename_department", { p_id: id, p_name: name.trim().slice(0, 80) });
+}
+
+export async function deleteDepartment(id: string) {
+  return callDepartment("delete_department", { p_id: id });
 }

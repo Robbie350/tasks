@@ -44,6 +44,7 @@ Run in order in the Supabase SQL Editor; all are safe to re-run.
 | 0015_dashboard | `dashboard_last_activity()` |
 | 0016_delete_task | `delete_task()` (admin) |
 | 0017_delete_user | user deletion (history kept as "Former user"), `prepare_user_delete()` |
+| 0018_departments | admin-managed departments; each user can belong to one (Users screen) |
 
 **Deployment status:** the owner confirmed through roughly 0012 and the dashboard
 being deployed. Whether **0013–0017** have all been run, and whether the latest

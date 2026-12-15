@@ -23,6 +23,7 @@ Each script is safe to run again.
 | `0017_delete_user.sql` | — | admin deletes users: history kept as "Former user", personal data removed (`prepare_user_delete()` + ON DELETE rules) |
 | `0016_delete_task.sql` | — | `delete_task()`: the admin deletes a task with its notes, history and files |
 | `0015_dashboard.sql` | — | `dashboard_last_activity()` for the dashboard's "no activity for 7+ days" list |
+| `0018_departments.sql` | — | admin-managed `departments` list, `profiles.department_id`, `add_department` / `rename_department` / `delete_department` |
 
 ## Creating the first admin (once)
 
