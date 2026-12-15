@@ -458,6 +458,7 @@ const ru: Messages = {
   },
   languages: { en: "English", ru: "Русский", uz: "O‘zbekcha" },
   serverMessages: {
+    "The user was created, but their role was not saved. Open Edit and set the role again.": "Пользователь создан, но его роль не сохранилась. Откройте «Изменить» и выберите роль ещё раз.",
     "User deleted.": "Пользователь удалён.",
     "You can't delete your own account.": "Нельзя удалить собственную учётную запись.",
     "Only the admin can delete tasks.": "Удалять задачи может только администратор.",

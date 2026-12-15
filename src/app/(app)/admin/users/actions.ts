@@ -59,7 +59,7 @@ export async function createUser(_prev: ActionResult | null, formData: FormData)
       return fail(`The password needs at least ${MIN_PASSWORD} characters.`);
 
     const admin = createAdminClient();
-    const { error } = await admin.auth.admin.createUser({
+    const { data: created, error } = await admin.auth.admin.createUser({
       email,
       password,
       email_confirm: true, // no confirmation email: the admin vouches for the address
@@ -74,6 +74,18 @@ export async function createUser(_prev: ActionResult | null, formData: FormData)
         return fail("A user with this email already exists.");
       }
       return fail(error.message);
+    }
+
+    // Supabase inserts the auth user first and adds app_metadata afterwards,
+    // so the profile trigger only sees the default role. Write the chosen role
+    // (and name) to the profile directly, as updateUser does.
+    const { error: profileError } = await admin
+      .from("profiles")
+      .update({ full_name: fullName, role })
+      .eq("id", created.user.id);
+    if (profileError) {
+      revalidatePath("/admin/users");
+      return fail("The user was created, but their role was not saved. Open Edit and set the role again.");
     }
 
     revalidatePath("/admin/users");

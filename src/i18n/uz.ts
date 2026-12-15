@@ -458,6 +458,7 @@ const uz: Messages = {
   },
   languages: { en: "English", ru: "Русский", uz: "O‘zbekcha" },
   serverMessages: {
+    "The user was created, but their role was not saved. Open Edit and set the role again.": "Foydalanuvchi yaratildi, lekin uning roli saqlanmadi. «Tahrirlash»ni ochib, rolni qayta tanlang.",
     "User deleted.": "Foydalanuvchi o‘chirildi.",
     "You can't delete your own account.": "O‘z hisobingizni o‘chira olmaysiz.",
     "Only the admin can delete tasks.": "Vazifalarni faqat administrator o‘chira oladi.",
