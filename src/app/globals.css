@@ -138,3 +138,18 @@
   --primary: oklch(0.645 0.246 16.439);
   --primary-foreground: oklch(0.985 0 0);
 }
+
+/* Registry summary charts: one colour per execution status (validated for
+   colour-blind readers on the light and dark card surfaces). */
+:root {
+  --viz-on-time: #0aac23;
+  --viz-late: #ee7fac;
+  --viz-in-progress: #257de0;
+  --viz-due-soon: #f2a600;
+  --viz-overdue: #dc3c3d;
+}
+.dark {
+  --viz-late: #e24d8b;
+  --viz-in-progress: #338ced;
+  --viz-due-soon: #d28e05;
+}

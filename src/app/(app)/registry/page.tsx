@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getI18n } from "@/i18n/server";
 import { ARCHIVE_PAGE_SIZE, parseArchiveQuery, queryArchive } from "@/lib/archive";
 import { sortColumns } from "@/lib/board";
+import { teamDay } from "@/lib/execution";
+import { summarize } from "@/lib/registry-summary";
 import { STAGE_ORDER, type BoardColumn, type Department, type Person, type TaskBasis, type TeamLabel } from "@/lib/types";
 import { ArchiveView } from "./archive-view";
 
@@ -21,8 +23,10 @@ export default async function ArchivePage({
   const query = parseArchiveQuery(await searchParams);
   const supabase = await createClient();
 
-  const [result, peopleRes, labelsRes, columnsRes, basesRes, departmentsRes, personDeptRes] = await Promise.all([
+  const [result, summaryRes, peopleRes, labelsRes, columnsRes, basesRes, departmentsRes, personDeptRes] = await Promise.all([
     queryArchive(query),
+    // The summary counts every task matching the filters, whatever status is chosen.
+    queryArchive({ ...query, scope: "all", page: 1 }, { limit: 5000, offset: 0 }),
     supabase.from("profiles").select("id, full_name, role, is_active, avatar_url").order("full_name").returns<Person[]>(),
     supabase.from("task_labels").select("id, name, color").order("name").returns<TeamLabel[]>(),
     supabase.from("board_columns").select("id, stage, title, position, is_builtin").returns<BoardColumn[]>(),
@@ -48,6 +52,7 @@ export default async function ArchivePage({
       people={peopleRes.data ?? []}
       labels={labelsRes.error ? [] : (labelsRes.data ?? [])}
       columns={columns}
+      summary={summaryRes.error ? null : summarize(summaryRes.tasks, teamDay())}
       bases={basesRes.error ? null : (basesRes.data ?? [])}
       departments={departmentsOk ? (departmentsRes.data ?? []) : null}
       personDepartment={

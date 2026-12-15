@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { daysLeft, executionState, formatDMY, teamDay, type ExecutionState } from "@/lib/execution";
 import { useT } from "@/i18n/client";
 import { FINISHED_SCOPES, type ArchiveQuery } from "@/lib/archive-query";
+import type { RegistrySummary as Summary } from "@/lib/registry-summary";
+import { RegistrySummary } from "./registry-summary";
 import type { Me } from "@/lib/rules";
 import type { BoardColumn, Department, Person, Task, TaskBasis, TeamLabel } from "@/lib/types";
 import type { ActionResult } from "@/app/(app)/task-actions";
@@ -22,7 +24,7 @@ const PRIORITY_DOT = { low: "bg-zinc-300", medium: "bg-amber-400", high: "bg-red
 
 const STATE_BADGE: Record<ExecutionState, string> = {
   on_time: "border-green-600 bg-green-50 text-green-800 dark:border-green-700 dark:bg-green-950/40 dark:text-green-300",
-  late: "border-zinc-400 bg-zinc-50 text-zinc-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-300",
+  late: "border-pink-500 bg-pink-50 text-pink-800 dark:border-pink-700 dark:bg-pink-950/40 dark:text-pink-300",
   in_progress: "border-blue-500 bg-blue-50 text-blue-800 dark:border-blue-700 dark:bg-blue-950/40 dark:text-blue-300",
   due_soon: "border-amber-500 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
   overdue: "border-red-500 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300",
@@ -37,6 +39,7 @@ export function ArchiveView({
   people,
   labels,
   columns,
+  summary,
   bases,
   departments,
   personDepartment,
@@ -50,6 +53,8 @@ export function ArchiveView({
   people: Person[];
   labels: TeamLabel[];
   columns: BoardColumn[];
+  /** null when it couldn't be loaded. */
+  summary: Summary | null;
   bases: TaskBasis[] | null;
   /** null before script 0018. */
   departments: Department[] | null;
@@ -216,6 +221,14 @@ export function ArchiveView({
           </div>
         </div>
       </form>
+
+      {summary && (
+        <RegistrySummary
+          summary={summary}
+          people={peopleById}
+          scopeHref={(scope) => href({ scope, page: 1 })}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4">

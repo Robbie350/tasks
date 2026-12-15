@@ -77,7 +77,7 @@ Dashboard shows the real error instead of crashing.
 | Login, session, roles | `src/app/login`, `src/middleware.ts`, `src/lib/auth.ts` |
 | Team board, drag and drop, task panel, notes/files/activity tabs, checklist, labels, steps menu | `src/components/board/*`, `src/app/(app)/page.tsx`, `src/app/(app)/task-actions.ts`, `src/lib/rules.ts`, `src/lib/board.ts` |
 | Dashboard (My work / Team) | `src/app/(app)/dashboard/*`, `src/lib/dashboard.ts` |
-| Registry (all tasks in the PDF layout: basis, assignee, department, execution status, days left, problem; filters, CSV export; `/archive` redirects) | `src/app/(app)/registry/*`, `src/lib/archive.ts`, `src/lib/archive-query.ts`, `src/lib/execution.ts` (status rules, Tashkent dates) |
+| Registry (all tasks in the PDF layout: basis, assignee, department, execution status, days left, problem; filters, CSV export; `/archive` redirects) | `src/app/(app)/registry/*`, `src/lib/archive.ts`, `src/lib/archive-query.ts`, `src/lib/execution.ts` (status rules, Tashkent dates). Summary above the table (cards, per-person bars, status split, important issues): `registry-summary.tsx`, `src/lib/registry-summary.ts`; chart colours `--viz-*` in `globals.css` (validated with the dataviz palette checker, light + dark) |
 | Reports | `src/app/(app)/reports/*` |
 | My board (personal) | `src/app/(app)/me`, `src/components/personal/*` |
 | Users (admin) | `src/app/(app)/admin/users/*` |
