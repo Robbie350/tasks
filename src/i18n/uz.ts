@@ -257,6 +257,19 @@ const uz: Messages = {
     dark: "Qorong‘i",
     system: "Tizimdagidek",
     accent: "Asosiy rang",
+    style: "Uslub",
+    styleHint: "Ranglar, shakllar va shriftni o‘zgartiradi. Faqat siz ko‘rasiz.",
+    styles: {
+      classic: "Klassik",
+      board: "Ko‘k doska",
+      calm: "Sokin",
+      coral: "Marjon",
+      sky: "Osmon",
+      ocean: "Okean",
+      forest: "O‘rmon",
+      sunset: "Shafaq",
+      midnight: "Yarim tun",
+    },
     accents: {
       neutral: "Neytral",
       blue: "Ko‘k",
@@ -550,6 +563,8 @@ const uz: Messages = {
   },
   languages: { en: "English", ru: "Русский", uz: "O‘zbekcha" },
   serverMessages: {
+    "This style needs the database script 0021_styles.sql. Ask the admin to run it in Supabase.":
+      "Bu uslub uchun 0021_styles.sql ma’lumotlar bazasi skripti kerak. Administratordan uni Supabase’da ishga tushirishni so‘rang.",
     "This filter needs the database script 0020_registry.sql. Ask the admin to run it in Supabase.": "Bu filtr uchun 0020_registry.sql ma’lumotlar bazasi skripti kerak. Administratordan uni Supabase’da ishga tushirishni so‘rang.",
     "A problem can have up to 500 characters.": "Muammo matni 500 belgidan oshmasligi kerak.",
     "Only the admin can manage the basis list.": "Asoslar ro‘yxatini faqat administrator boshqara oladi.",

@@ -257,6 +257,19 @@ const ru: Messages = {
     dark: "Тёмная",
     system: "Как в системе",
     accent: "Цвет акцента",
+    style: "Стиль",
+    styleHint: "Меняет цвета, формы и шрифт. Видите только вы.",
+    styles: {
+      classic: "Классический",
+      board: "Синяя доска",
+      calm: "Спокойный",
+      coral: "Коралл",
+      sky: "Небо",
+      ocean: "Океан",
+      forest: "Лес",
+      sunset: "Закат",
+      midnight: "Полночь",
+    },
     accents: {
       neutral: "Нейтральный",
       blue: "Синий",
@@ -550,6 +563,8 @@ const ru: Messages = {
   },
   languages: { en: "English", ru: "Русский", uz: "O‘zbekcha" },
   serverMessages: {
+    "This style needs the database script 0021_styles.sql. Ask the admin to run it in Supabase.":
+      "Для этого стиля нужен скрипт базы данных 0021_styles.sql. Попросите администратора запустить его в Supabase.",
     "This filter needs the database script 0020_registry.sql. Ask the admin to run it in Supabase.": "Для этого фильтра нужен скрипт базы данных 0020_registry.sql. Попросите администратора запустить его в Supabase.",
     "A problem can have up to 500 characters.": "Проблема — не более 500 символов.",
     "Only the admin can manage the basis list.": "Управлять списком оснований может только администратор.",

@@ -30,7 +30,12 @@ export async function saveProfile(input: { fullName?: string } & Partial<Prefere
       p_accent: prefs.accent,
       p_locale: prefs.locale,
     });
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      // The new styles need script 0021; until then the database refuses them.
+      if (error.message.includes("profiles_accent_check"))
+        return { ok: false, error: "This style needs the database script 0021_styles.sql. Ask the admin to run it in Supabase." };
+      return { ok: false, error: error.message };
+    }
 
     const jar = await cookies();
     const opts = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const };

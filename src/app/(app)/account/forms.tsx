@@ -9,12 +9,17 @@ import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
 import { useT } from "@/i18n/client";
 import {
-  ACCENTS,
   ACCENT_SWATCH,
+  CLASSIC_ACCENTS,
   LOCALES,
+  STYLES,
+  STYLE_PREVIEW,
   applyPreferencesInBrowser,
+  isStyle,
   type Accent,
+  type ClassicAccent,
   type Locale,
+  type Style,
   type Theme,
 } from "@/lib/preferences";
 import { Avatar } from "@/components/board/avatar";
@@ -71,6 +76,7 @@ export function AppearanceForm({ theme, accent }: { theme: Theme; accent: Accent
   const { t: tt } = useT();
   const [t, setT] = useState(theme);
   const [a, setA] = useState(accent);
+  const [lastClassic, setLastClassic] = useState<ClassicAccent>(isStyle(accent) ? "neutral" : accent);
   const [result, setResult] = useState<Result | null>(null);
   const [, start] = useTransition();
 
@@ -107,30 +113,100 @@ export function AppearanceForm({ theme, accent }: { theme: Theme; accent: Accent
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">{tt("account.accent")}</legend>
-        <div className="flex flex-wrap gap-3">
-          {ACCENTS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-label={tt(`account.accents.${c}`)}
-              aria-pressed={a === c}
-              title={tt(`account.accents.${c}`)}
-              onClick={() => update({ accent: c })}
-              className={cn(
-                "flex size-9 items-center justify-center rounded-full border border-foreground/20 ring-offset-2 ring-offset-card transition",
-                a === c ? "ring-2 ring-foreground" : "hover:scale-110"
-              )}
-              style={{ background: ACCENT_SWATCH[c] }}
-            >
-              {a === c && <Check className="size-4 text-white" />}
-            </button>
+        <legend className="text-sm font-medium">{tt("account.style")}</legend>
+        <p className="text-xs text-muted-foreground">{tt("account.styleHint")}</p>
+        <div className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-3">
+          <StyleTile
+            name={tt("account.styles.classic")}
+            selected={!isStyle(a)}
+            onClick={() => update({ accent: isStyle(a) ? lastClassic : a })}
+            preview={{ header: "#ffffff", page: "#f4f4f5", column: "#e4e4e7", card: "#ffffff", accent: ACCENT_SWATCH[lastClassic], font: "var(--font-inter)" }}
+          />
+          {STYLES.map((st) => (
+            <StyleTile
+              key={st}
+              name={tt(`account.styles.${st}`)}
+              selected={a === st}
+              onClick={() => update({ accent: st })}
+              preview={STYLE_PREVIEW[st]}
+            />
           ))}
         </div>
       </fieldset>
 
+      {!isStyle(a) && (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{tt("account.accent")}</legend>
+          <div className="flex flex-wrap gap-3">
+            {CLASSIC_ACCENTS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={tt(`account.accents.${c}`)}
+                aria-pressed={a === c}
+                title={tt(`account.accents.${c}`)}
+                onClick={() => {
+                  setLastClassic(c);
+                  update({ accent: c });
+                }}
+                className={cn(
+                  "flex size-9 items-center justify-center rounded-full border border-foreground/20 ring-offset-2 ring-offset-card transition",
+                  a === c ? "ring-2 ring-foreground" : "hover:scale-110"
+                )}
+                style={{ background: ACCENT_SWATCH[c] }}
+              >
+                {a === c && <Check className="size-4 text-white" />}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       {result && !result.ok && <Message result={result} />}
     </div>
+  );
+}
+
+/** A small picture of a style: header bar, page, a column with two cards. */
+function StyleTile({
+  name,
+  selected,
+  onClick,
+  preview,
+}: {
+  name: string;
+  selected: boolean;
+  onClick: () => void;
+  preview: (typeof STYLE_PREVIEW)[Style];
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "group overflow-hidden rounded-lg border text-left transition",
+        selected ? "border-primary ring-2 ring-primary" : "hover:border-foreground/30"
+      )}
+    >
+      <span className="block h-20 overflow-hidden border-b border-black/5" style={{ background: preview.page }} aria-hidden>
+        <span className="flex h-4 items-center gap-1 px-2" style={{ background: preview.header }}>
+          <span className="size-2 rounded-sm" style={{ background: preview.accent }} />
+        </span>
+        <span className="flex gap-1.5 p-2">
+          {[0, 1].map((i) => (
+            <span key={i} className="block flex-1 space-y-1 rounded p-1" style={{ background: preview.column }}>
+              <span className="block h-3.5 rounded-sm shadow-xs" style={{ background: preview.card }} />
+              <span className="block h-3.5 rounded-sm shadow-xs" style={{ background: preview.card }} />
+            </span>
+          ))}
+        </span>
+      </span>
+      <span className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-sm font-medium" style={{ fontFamily: preview.font }}>
+        {name}
+        {selected && <Check className="size-4 text-primary" aria-hidden />}
+      </span>
+    </button>
   );
 }
 

@@ -381,7 +381,9 @@ export function Board({
         onDragEnd={onDragEnd}
         onDragCancel={() => setDragging(null)}
       >
-        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 lg:snap-none">
+        {/* Some styles paint a coloured background behind the columns. */}
+        <div className="board-surface -mx-4 pt-(--board-pad) sm:mx-0 sm:rounded-xl sm:px-(--board-pad)">
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:px-0 lg:snap-none">
           {columns.map((col, i) => (
             <Column
               key={col.id}
@@ -428,6 +430,7 @@ export function Board({
               )}
             />
           ))}
+        </div>
         </div>
 
         <DragOverlay dropAnimation={null}>
@@ -517,7 +520,7 @@ function Column({
         "flex w-[85vw] shrink-0 snap-center flex-col rounded-xl p-3 transition-[opacity,box-shadow] sm:w-72 lg:w-auto lg:min-w-56 lg:flex-1 lg:shrink",
         isPool
           ? "border border-dashed border-sky-300 bg-sky-50/70 dark:border-sky-800 dark:bg-sky-950/30"
-          : "bg-zinc-100 dark:bg-zinc-900",
+          : "border border-column-border bg-column",
         state === "blocked" && "opacity-40",
         state === "allowed" && "ring-2 ring-sky-400/60",
         state === "allowed" && isOver && "ring-sky-500 bg-sky-50 dark:bg-sky-950/50"

@@ -7,7 +7,7 @@ import { requireProfile } from "@/lib/auth";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
   return (
-    <div className="min-h-screen bg-muted/40">
+    <div className="app-shell min-h-screen">
       <AppHeader profile={profile} />
       <RealtimeRefresher userId={profile.id} />
       <PrefsSync theme={profile.theme} accent={profile.accent} />

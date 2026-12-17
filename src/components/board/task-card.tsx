@@ -12,7 +12,7 @@ import { AssigneeNames, Avatar } from "./avatar";
 import { DueDate } from "./due-date";
 
 const PRIORITY_EDGE = {
-  low: "border-l-zinc-300",
+  low: "border-l-zinc-300 dark:border-l-zinc-600",
   medium: "border-l-amber-400",
   high: "border-l-red-500",
 } as const;
@@ -56,7 +56,7 @@ export function TaskCard({
       {...(overlay ? {} : listeners)}
       onClick={onOpen}
       className={cn(
-        "relative rounded-lg border border-l-4 bg-card p-3 shadow-xs transition-shadow hover:shadow-sm",
+        "relative rounded-lg border border-l-4 border-card-border bg-card p-3 shadow-(--card-shadow) transition-shadow hover:shadow-md",
         PRIORITY_EDGE[task.priority],
         draggable && "cursor-grab active:cursor-grabbing",
         !draggable && onOpen && "cursor-pointer",

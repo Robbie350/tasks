@@ -26,6 +26,7 @@ Each script is safe to run again.
 | `0018_departments.sql` | — | admin-managed `departments` list, `profiles.department_id`, `add_department` / `rename_department` / `delete_department` |
 | `0019_basis_and_problems.sql` | — | admin-managed basis list (`task_bases`, starts with 6 types), task `basis_id` and `problem` fields, `set_task_basis()`, `set_task_problem()` (notifies the task's manager), `create_task()` takes basis + problem |
 | `0020_registry.sql` | — | `finished_late(task)` computed field: Registry filters for “finished on time” / “finished late” (Uzbekistan time) |
+| `0021_styles.sql` | — | Allows the 8 personal styles (Board blue, Calm, Coral, Sky, Ocean, Forest, Sunset, Midnight) in `profiles.accent` |
 
 ## Creating the first admin (once)
 

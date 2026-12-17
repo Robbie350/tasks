@@ -66,7 +66,7 @@ export function NotificationBell() {
         aria-label={unread ? t("bell.labelUnread", { n: unread }) : t("bell.label")}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="relative"
+        className="relative text-header-foreground hover:bg-nav-active hover:text-header-foreground"
       >
         <Bell />
         {unread > 0 && (
