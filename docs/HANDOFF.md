@@ -49,6 +49,7 @@ Run in order in the Supabase SQL Editor; all are safe to re-run.
 | 0020_registry | `finished_late()` for the Registry's on-time / late filter |
 | 0021_styles | widens `profiles_accent_check` for the 8 personal styles (stored in `accent`) |
 | 0022_density_text_size | `density`, `text_size` on profiles; `update_my_profile()` takes them (6 arguments) |
+| 0023_default_style_ocean | default `accent` = ocean; moves existing neutral users once |
 
 **Deployment status:** the owner confirmed through roughly 0012 and the dashboard
 being deployed. Whether **0013–0017** have all been run, and whether the latest

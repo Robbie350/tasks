@@ -27,7 +27,7 @@ export type Preferences = { theme: Theme; accent: Accent; locale: Locale; densit
 
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: "system",
-  accent: "neutral",
+  accent: "ocean",
   locale: "en",
   density: "comfortable",
   textSize: "normal",

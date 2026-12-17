@@ -28,6 +28,7 @@ Each script is safe to run again.
 | `0020_registry.sql` | — | `finished_late(task)` computed field: Registry filters for “finished on time” / “finished late” (Uzbekistan time) |
 | `0021_styles.sql` | — | Allows the 8 personal styles (Board blue, Calm, Coral, Sky, Ocean, Forest, Sunset, Midnight) in `profiles.accent` |
 | `0022_density_text_size.sql` | — | Personal **Density** (comfortable / compact) and **Text size** (normal / large); `update_my_profile()` gets two optional settings |
+| `0023_default_style_ocean.sql` | — | Makes **Ocean** the team default style: people still on Classic grey move to Ocean, new users start on it (anyone can switch back) |
 
 ## Creating the first admin (once)
 

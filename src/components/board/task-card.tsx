@@ -1,7 +1,7 @@
 "use client";
 
 import { useDraggable } from "@dnd-kit/core";
-import { CheckSquare, MessageSquare, Paperclip, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CheckSquare, GripVertical, MessageSquare, Paperclip, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Person, Task, TeamLabel } from "@/lib/types";
@@ -10,6 +10,12 @@ import { useT } from "@/i18n/client";
 import { canGrab, type Me } from "@/lib/rules";
 import { AssigneeNames, Avatar } from "./avatar";
 import { DueDate } from "./due-date";
+
+const PRIORITY_ICON = {
+  low: { Icon: ArrowDown, className: "text-zinc-500 dark:text-zinc-400" },
+  medium: { Icon: ArrowRight, className: "text-amber-600 dark:text-amber-400" },
+  high: { Icon: ArrowUp, className: "text-red-600 dark:text-red-400" },
+} as const;
 
 const PRIORITY_EDGE = {
   low: "border-l-zinc-300 dark:border-l-zinc-600",
@@ -56,7 +62,7 @@ export function TaskCard({
       {...(overlay ? {} : listeners)}
       onClick={onOpen}
       className={cn(
-        "task-card relative rounded-lg border border-l-4 border-card-border bg-card p-3 shadow-(--card-shadow) transition-shadow hover:shadow-md",
+        "task-card group relative rounded-lg border border-l-4 border-card-border bg-card p-3 shadow-(--card-shadow) transition-shadow hover:shadow-md",
         PRIORITY_EDGE[task.priority],
         draggable && "cursor-grab active:cursor-grabbing",
         !draggable && onOpen && "cursor-pointer",
@@ -64,9 +70,15 @@ export function TaskCard({
         overlay && "rotate-2 cursor-grabbing shadow-lg"
       )}
     >
+      {draggable && !overlay && (
+        <GripVertical
+          className="absolute top-2 right-1.5 size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+          aria-hidden
+        />
+      )}
       {isNew && (
         <span
-          className="absolute top-2 right-2 size-2.5 rounded-full bg-sky-500 ring-2 ring-card"
+          className="absolute top-2 right-2 size-2.5 group-hover:right-6 rounded-full bg-sky-500 ring-2 ring-card"
           title={t("board.newForYou")}
         >
           <span className="sr-only">{t("board.newForYou")}</span>
@@ -111,7 +123,7 @@ export function TaskCard({
         </p>
       )}
 
-      {(assignees.length > 0 || task.due_date || task.notes_count > 0 || task.checklist.length > 0 || task.attachments_count > 0) && (
+      {(
         <div className="task-card-meta mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           {assignees.length > 0 ? <AssigneeNames people={assignees} className="max-w-[65%]" /> : <span />}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1">
@@ -145,6 +157,7 @@ export function TaskCard({
               </span>
             )}
             {task.due_date && <DueDate date={task.due_date} done={task.status === "done"} />}
+            <PriorityMark priority={task.priority} label={t(`priority.${task.priority}`)} />
           </div>
         </div>
       )}
@@ -170,5 +183,14 @@ export function TaskCard({
         </Button>
       )}
     </article>
+  );
+}
+
+function PriorityMark({ priority, label }: { priority: Task["priority"]; label: string }) {
+  const { Icon, className } = PRIORITY_ICON[priority];
+  return (
+    <span title={label} className={cn("inline-flex", className)}>
+      <Icon className="size-3.5" strokeWidth={2.5} aria-hidden />
+    </span>
   );
 }

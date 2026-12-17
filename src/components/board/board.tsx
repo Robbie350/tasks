@@ -15,7 +15,7 @@ import {
 } from "@dnd-kit/core";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Inbox, MoreHorizontal, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { LabelsManager } from "@/components/personal/labels-manager";
 import { STEP_STAGES, type BoardColumn, type Person, type Task, type TaskBasis, type TaskStatus, type TeamLabel } from "@/lib/types";
@@ -43,6 +43,16 @@ import { Select } from "@/components/ui/select";
 import { useT } from "@/i18n/client";
 import { useConfirm } from "@/components/confirm-dialog";
 import { TaskCard } from "./task-card";
+import { OPEN_NEW_TASK } from "./new-task-dialog";
+
+/** One colour per stage, used as a dot on the column title. */
+const STAGE_DOT: Record<TaskStatus, string> = {
+  unassigned: "bg-zinc-400 dark:bg-zinc-500",
+  todo: "bg-blue-500 dark:bg-blue-400",
+  in_progress: "bg-amber-500 dark:bg-amber-400",
+  review: "bg-violet-500 dark:bg-violet-400",
+  done: "bg-green-600 dark:bg-green-500",
+};
 import { TaskPanel } from "./task-panel";
 
 async function safe(fn: () => Promise<ActionResult>): Promise<ActionResult> {
@@ -392,6 +402,7 @@ export function Board({
               // Show the stage name when a stage has several steps.
               stageLabel={columns.filter((c) => c.stage === col.stage).length > 1 ? t(`status.${col.stage}`) : null}
               isAdmin={me.role === "admin"}
+              canAdd={me.role === "manager"}
               isFirstInStage={columns[i - 1]?.stage !== col.stage}
               isLastInStage={columns[i + 1]?.stage !== col.stage}
               onError={setError}
@@ -472,6 +483,7 @@ function Column({
   label,
   stageLabel,
   isAdmin,
+  canAdd,
   isFirstInStage,
   isLastInStage,
   onError,
@@ -484,6 +496,8 @@ function Column({
   label: string;
   stageLabel: string | null;
   isAdmin: boolean;
+  /** Managers get an "Add task" button in empty columns where new tasks land. */
+  canAdd: boolean;
   isFirstInStage: boolean;
   isLastInStage: boolean;
   onError: (e: string) => void;
@@ -527,6 +541,7 @@ function Column({
       )}
     >
       <header className="mb-3 flex items-start justify-between gap-2 px-1">
+        <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", STAGE_DOT[column.stage])} aria-hidden />
         <div className="min-w-0 flex-1">
           {stageLabel && stageLabel !== label && (
             <p className="truncate text-[0.625rem] font-medium tracking-wide text-muted-foreground uppercase">{stageLabel}</p>
@@ -575,9 +590,20 @@ function Column({
       <div className="board-column-list flex min-h-24 flex-1 flex-col gap-2">
         {tasks.map(render)}
         {tasks.length === 0 && (
-          <p className="px-1 py-6 text-center text-xs text-muted-foreground">
-            {isPool ? t("board.emptyPool") : t("board.emptyColumn")}
-          </p>
+          <div className="flex flex-col items-center gap-2 px-1 py-6 text-center text-xs text-muted-foreground">
+            <Inbox className="size-5 opacity-60" aria-hidden />
+            <p>{isPool ? t("board.emptyPool") : t("board.emptyColumn")}</p>
+            {canAdd && isFirstInStage && (column.stage === "unassigned" || column.stage === "todo") && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => document.dispatchEvent(new Event(OPEN_NEW_TASK))}
+              >
+                <Plus className="size-3.5" /> {t("board.addTask")}
+              </Button>
+            )}
+          </div>
         )}
       </div>
       {footer}

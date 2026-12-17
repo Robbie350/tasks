@@ -255,9 +255,10 @@ export function ArchiveView({
 
       {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{tr(error)}</p>}
 
-      <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
+      {/* Scrolls inside its own box so the header row can stay visible. */}
+      <div className="max-h-[calc(100dvh-10rem)] overflow-auto rounded-xl border bg-card shadow-xs">
         <table className="data-table w-full min-w-[1280px] text-sm">
-          <thead className="border-b text-left text-xs text-muted-foreground">
+          <thead className="sticky top-0 z-10 border-b bg-card text-left text-xs text-muted-foreground shadow-[0_1px_0_var(--border)]">
             <tr>
               <th className="w-14 px-3 py-3 font-medium">{t("archive.colNumber")}</th>
               <th className="min-w-56 px-3 py-3 font-medium">{t("archive.colTask")}</th>

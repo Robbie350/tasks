@@ -58,6 +58,7 @@ const en = {
     builtinHint: "Built-in column: it can be renamed but not deleted.",
     myTasks: "My tasks",
     filterByPerson: "Filter by person",
+    addTask: "Add task",
     emptyPool: "No tasks to take",
     emptyColumn: "No tasks here",
     grab: "Grab",
@@ -567,7 +568,8 @@ const en = {
     teamActivity: "Team activity",
     allGood: "Nothing here. All good.",
     seeAll: "See all in the Registry →",
-    reports: "Charts and trends are in Reports →",
+    reports: "Charts and trends for the whole team.",
+    reportsTitle: "Reports",
   },
   dates: {
     // Short month names, January first, comma-separated.

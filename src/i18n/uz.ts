@@ -56,6 +56,7 @@ const uz: Messages = {
     builtinHint: "O‘rnatilgan ustun: nomini o‘zgartirish mumkin, lekin o‘chirib bo‘lmaydi.",
     myTasks: "Mening vazifalarim",
     filterByPerson: "Xodim bo‘yicha filtr",
+    addTask: "Vazifa qo‘shish",
     emptyPool: "Olish uchun vazifa yo‘q",
     emptyColumn: "Bu yerda vazifa yo‘q",
     grab: "Olish",
@@ -565,7 +566,8 @@ const uz: Messages = {
     teamActivity: "Jamoa harakatlari",
     allGood: "Bu yerda hech narsa yo‘q. Hammasi yaxshi.",
     seeAll: "Barchasi reyestrda →",
-    reports: "Grafiklar va tendensiyalar — hisobotlarda →",
+    reports: "Butun jamoa bo‘yicha grafiklar va tendensiyalar.",
+    reportsTitle: "Hisobotlar",
   },
   dates: {
     monthsShort: "yan,fev,mar,apr,may,iyn,iyl,avg,sen,okt,noy,dek",

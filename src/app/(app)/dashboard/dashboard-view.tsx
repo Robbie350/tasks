@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bell, TriangleAlert, Undo2 } from "lucide-react";
+import { ArrowRight, BarChart3, Bell, TriangleAlert, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { timeAgo } from "@/lib/time";
@@ -506,11 +506,19 @@ function TeamView({ data, today }: { data: DashboardData; today: string }) {
         <Panel title={t("dashboard.teamActivity")}>
           <ActivityFeed rows={team.activity} data={data} />
         </Panel>
-        <div className="self-start rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
-          <Link href="/reports" className="hover:text-foreground">
-            {t("dashboard.reports")}
-          </Link>
-        </div>
+        <Link
+          href="/reports"
+          className="group flex items-center gap-4 self-start rounded-xl border bg-card p-5 shadow-xs transition-colors hover:bg-muted/50"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <BarChart3 className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t("dashboard.reportsTitle")}</span>
+            <span className="block text-sm text-muted-foreground">{t("dashboard.reports")}</span>
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
       </div>
     </div>
   );

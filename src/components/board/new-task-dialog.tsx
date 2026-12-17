@@ -14,6 +14,9 @@ import { useT } from "@/i18n/client";
 import { createTask, type CreateTaskResult } from "@/app/(app)/actions";
 import { Avatar } from "./avatar";
 
+/** Fire this event on document to open the dialog from elsewhere (empty columns). */
+export const OPEN_NEW_TASK = "open-new-task";
+
 export function NewTaskDialog({
   people,
   labels = [],
@@ -36,6 +39,12 @@ export function NewTaskDialog({
 
   // Only active managers and specialists can be assigned.
   const assignable = people.filter((p) => p.is_active && p.role !== "admin");
+
+  useEffect(() => {
+    const open = () => dialogRef.current?.showModal();
+    document.addEventListener(OPEN_NEW_TASK, open);
+    return () => document.removeEventListener(OPEN_NEW_TASK, open);
+  }, []);
 
   const [created, setCreated] = useState<string | null>(null);
   useEffect(() => {
