@@ -70,7 +70,7 @@ export function NotificationBell() {
       >
         <Bell />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-4.5 font-semibold text-white">
+          <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-[0.625rem] leading-4.5 font-semibold text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

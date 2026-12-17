@@ -780,7 +780,7 @@ function CardFace({
       {cardLabels.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1">
           {cardLabels.map((l) => (
-            <span key={l.id} className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium", CHIP[col(l.color)])}>
+            <span key={l.id} className={cn("rounded px-1.5 py-0.5 text-[0.6875rem] font-medium", CHIP[col(l.color)])}>
               {l.name}
             </span>
           ))}

@@ -56,7 +56,7 @@ export function TaskCard({
       {...(overlay ? {} : listeners)}
       onClick={onOpen}
       className={cn(
-        "relative rounded-lg border border-l-4 border-card-border bg-card p-3 shadow-(--card-shadow) transition-shadow hover:shadow-md",
+        "task-card relative rounded-lg border border-l-4 border-card-border bg-card p-3 shadow-(--card-shadow) transition-shadow hover:shadow-md",
         PRIORITY_EDGE[task.priority],
         draggable && "cursor-grab active:cursor-grabbing",
         !draggable && onOpen && "cursor-pointer",
@@ -73,12 +73,12 @@ export function TaskCard({
         </span>
       )}
       {labelsById && task.label_ids.length > 0 && (
-        <div className="mb-1.5 flex flex-wrap gap-1 pr-3">
+        <div className="task-card-labels mb-1.5 flex flex-wrap gap-1 pr-3">
           {task.label_ids
             .map((id) => labelsById.get(id))
             .filter((l): l is TeamLabel => Boolean(l))
             .map((l) => (
-              <span key={l.id} className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium", CHIP[isColor(l.color) ? l.color : "gray"])}>
+              <span key={l.id} className={cn("rounded px-1.5 py-0.5 text-[0.6875rem] font-medium", CHIP[isColor(l.color) ? l.color : "gray"])}>
                 {l.name}
               </span>
             ))}
@@ -112,7 +112,7 @@ export function TaskCard({
       )}
 
       {(assignees.length > 0 || task.due_date || task.notes_count > 0 || task.checklist.length > 0 || task.attachments_count > 0) && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+        <div className="task-card-meta mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           {assignees.length > 0 ? <AssigneeNames people={assignees} className="max-w-[65%]" /> : <span />}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1">
             {task.checklist.length > 0 && (
@@ -150,8 +150,8 @@ export function TaskCard({
       )}
 
       {creator && (
-        <p className="mt-2 flex items-center gap-1.5 border-t pt-2 text-[11px] text-muted-foreground" title={creator.full_name}>
-          <Avatar id={creator.id} name={creator.full_name} url={creator.avatar_url} className="size-4 text-[7px] ring-0" />
+        <p className="task-card-creator mt-2 flex items-center gap-1.5 border-t pt-2 text-[0.6875rem] text-muted-foreground" title={creator.full_name}>
+          <Avatar id={creator.id} name={creator.full_name} url={creator.avatar_url} className="size-4 text-[0.4375rem] ring-0" />
           <span className="truncate">{t("board.manager", { name: creator.full_name })}</span>
         </p>
       )}

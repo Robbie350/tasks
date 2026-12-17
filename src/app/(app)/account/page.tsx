@@ -37,7 +37,7 @@ export default async function AccountPage() {
       </Section>
 
       <Section title={t("account.appearanceTitle")} description={t("account.appearanceDesc")}>
-        <AppearanceForm theme={me.theme} accent={me.accent} />
+        <AppearanceForm theme={me.theme} accent={me.accent} density={me.density} textSize={me.textSize} />
       </Section>
 
       <Section title={t("account.telegramTitle")} description={t("account.telegramDesc")}>

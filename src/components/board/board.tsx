@@ -383,7 +383,7 @@ export function Board({
       >
         {/* Some styles paint a coloured background behind the columns. */}
         <div className="board-surface -mx-4 pt-(--board-pad) sm:mx-0 sm:rounded-xl sm:px-(--board-pad)">
-        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:px-0 lg:snap-none">
+        <div className="board-columns flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:px-0 lg:snap-none">
           {columns.map((col, i) => (
             <Column
               key={col.id}
@@ -411,7 +411,7 @@ export function Board({
                     <Button variant="ghost" size="sm" className="w-full" onClick={toggleArchive} disabled={loadingArchive}>
                       {archived ? t("board.hideArchived") : tn("board.showArchived", archivedCount)}
                     </Button>
-                    <p className="text-[11px] text-muted-foreground">{t("board.archivedHint")}</p>
+                    <p className="text-[0.6875rem] text-muted-foreground">{t("board.archivedHint")}</p>
                   </div>
                 ) : null
               }
@@ -517,7 +517,7 @@ function Column({
       id={`column-${column.id}`}
       aria-label={label}
       className={cn(
-        "flex w-[85vw] shrink-0 snap-center flex-col rounded-xl p-3 transition-[opacity,box-shadow] sm:w-72 lg:w-auto lg:min-w-56 lg:flex-1 lg:shrink",
+        "board-column flex w-[85vw] shrink-0 snap-center flex-col rounded-xl p-3 transition-[opacity,box-shadow] sm:w-72 lg:w-auto lg:min-w-56 lg:flex-1 lg:shrink",
         isPool
           ? "border border-dashed border-sky-300 bg-sky-50/70 dark:border-sky-800 dark:bg-sky-950/30"
           : "border border-column-border bg-column",
@@ -529,7 +529,7 @@ function Column({
       <header className="mb-3 flex items-start justify-between gap-2 px-1">
         <div className="min-w-0 flex-1">
           {stageLabel && stageLabel !== label && (
-            <p className="truncate text-[10px] font-medium tracking-wide text-muted-foreground uppercase">{stageLabel}</p>
+            <p className="truncate text-[0.625rem] font-medium tracking-wide text-muted-foreground uppercase">{stageLabel}</p>
           )}
           {renaming ? (
             <Input
@@ -572,7 +572,7 @@ function Column({
           />
         )}
       </header>
-      <div className="flex min-h-24 flex-1 flex-col gap-2">
+      <div className="board-column-list flex min-h-24 flex-1 flex-col gap-2">
         {tasks.map(render)}
         {tasks.length === 0 && (
           <p className="px-1 py-6 text-center text-xs text-muted-foreground">

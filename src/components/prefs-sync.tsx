@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
-import { applyPreferencesInBrowser, type Accent, type Theme } from "@/lib/preferences";
+import { applyPreferencesInBrowser, type Look } from "@/lib/preferences";
 
 /**
- * If the user changed their theme on another device, the saved profile wins:
- * fix this browser's cookies and appearance.
+ * If the user changed their appearance on another device, the saved profile
+ * wins: fix this browser's cookies and appearance.
  */
-export function PrefsSync({ theme, accent }: { theme: Theme; accent: Accent }) {
+export function PrefsSync({ theme, accent, density, textSize }: Look) {
   useEffect(() => {
-    const d = document.documentElement;
-    if (d.dataset.theme !== theme || d.dataset.accent !== accent) {
-      applyPreferencesInBrowser({ theme, accent });
+    const d = document.documentElement.dataset;
+    if (d.theme !== theme || d.accent !== accent || d.density !== density || d.text !== textSize) {
+      applyPreferencesInBrowser({ theme, accent, density, textSize });
     }
-  }, [theme, accent]);
+  }, [theme, accent, density, textSize]);
   return null;
 }

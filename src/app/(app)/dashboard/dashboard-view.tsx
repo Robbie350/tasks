@@ -89,7 +89,7 @@ function Tile({ label, value, hint, href, tone }: { label: string; value: string
       <p className={cn("mt-1 text-2xl font-semibold tabular-nums", tone === "bad" && Number(value) > 0 && "text-red-600 dark:text-red-400")}>
         {value}
       </p>
-      {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">{hint}</p>}
     </>
   );
   const cls = "block rounded-xl border bg-card p-4 shadow-xs";
@@ -166,7 +166,7 @@ function ActivityFeed({ rows, data }: { rows: ActivityRow[]; data: DashboardData
         const actor = a.actor_id ? people.get(a.actor_id) : undefined;
         return (
           <li key={a.id} className="flex gap-2.5 text-sm">
-            <Avatar id={a.actor_id ?? "former"} name={actor?.full_name ?? t("common.formerUser")} url={actor?.avatar_url} className="size-6 text-[10px] ring-0" />
+            <Avatar id={a.actor_id ?? "former"} name={actor?.full_name ?? t("common.formerUser")} url={actor?.avatar_url} className="size-6 text-[0.625rem] ring-0" />
             <p className="min-w-0 flex-1 leading-snug">
               <span className="font-medium">{actor?.full_name ?? t("common.formerUser")}</span> {describe(a, people, t)}
               {a.task_title && (
@@ -392,7 +392,7 @@ function TeamView({ data, today }: { data: DashboardData; today: string }) {
               <li key={column.id} className="grid grid-cols-[minmax(0,9rem)_1fr_2rem] items-center gap-3 text-sm">
                 <span className="truncate" title={column.title ?? t(`status.${column.stage}`)}>
                   {column.title ?? t(`status.${column.stage}`)}
-                  {column.title && <span className="block truncate text-[10px] text-muted-foreground uppercase">{t(`status.${column.stage}`)}</span>}
+                  {column.title && <span className="block truncate text-[0.625rem] text-muted-foreground uppercase">{t(`status.${column.stage}`)}</span>}
                 </span>
                 <span className="h-2.5 rounded-full bg-muted">
                   <span
@@ -408,7 +408,7 @@ function TeamView({ data, today }: { data: DashboardData; today: string }) {
 
         <Panel title={t("dashboard.workload")}>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] text-sm">
+            <table className="data-table w-full min-w-[480px] text-sm">
               <thead className="text-left text-xs whitespace-nowrap text-muted-foreground">
                 <tr>
                   <th className="pb-2 font-medium">{t("dashboard.colPerson")}</th>
@@ -423,7 +423,7 @@ function TeamView({ data, today }: { data: DashboardData; today: string }) {
                   <tr key={w.person.id} className="border-t">
                     <td className="py-2 pr-2">
                       <Link href={`/registry?person=${w.person.id}`} className="flex items-center gap-2 hover:underline">
-                        <Avatar id={w.person.id} name={w.person.full_name} url={w.person.avatar_url} className="size-6 text-[10px] ring-0" />
+                        <Avatar id={w.person.id} name={w.person.full_name} url={w.person.avatar_url} className="size-6 text-[0.625rem] ring-0" />
                         <span className="truncate">{w.person.full_name}</span>
                       </Link>
                     </td>

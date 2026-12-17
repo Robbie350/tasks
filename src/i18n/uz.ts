@@ -257,6 +257,12 @@ const uz: Messages = {
     dark: "Qorong‘i",
     system: "Tizimdagidek",
     accent: "Asosiy rang",
+    density: "Zichlik",
+    densityHint: "Ixcham rejimda ekranga ko‘proq vazifa sig‘adi.",
+    densities: { comfortable: "Qulay", compact: "Ixcham" },
+    textSize: "Matn o‘lchami",
+    textSizeHint: "Katta matnni o‘qish osonroq.",
+    textSizes: { normal: "Oddiy", large: "Katta" },
     style: "Uslub",
     styleHint: "Ranglar, shakllar va shriftni o‘zgartiradi. Faqat siz ko‘rasiz.",
     styles: {
@@ -563,6 +569,8 @@ const uz: Messages = {
   },
   languages: { en: "English", ru: "Русский", uz: "O‘zbekcha" },
   serverMessages: {
+    "Density and text size need the database script 0022_density_text_size.sql. Ask the admin to run it in Supabase.":
+      "Zichlik va matn o‘lchami uchun 0022_density_text_size.sql ma’lumotlar bazasi skripti kerak. Administratordan uni Supabase’da ishga tushirishni so‘rang.",
     "This style needs the database script 0021_styles.sql. Ask the admin to run it in Supabase.":
       "Bu uslub uchun 0021_styles.sql ma’lumotlar bazasi skripti kerak. Administratordan uni Supabase’da ishga tushirishni so‘rang.",
     "This filter needs the database script 0020_registry.sql. Ask the admin to run it in Supabase.": "Bu filtr uchun 0020_registry.sql ma’lumotlar bazasi skripti kerak. Administratordan uni Supabase’da ishga tushirishni so‘rang.",

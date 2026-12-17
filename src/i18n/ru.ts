@@ -257,6 +257,12 @@ const ru: Messages = {
     dark: "Тёмная",
     system: "Как в системе",
     accent: "Цвет акцента",
+    density: "Плотность",
+    densityHint: "Компактный режим помещает на экран больше задач.",
+    densities: { comfortable: "Обычная", compact: "Компактная" },
+    textSize: "Размер текста",
+    textSizeHint: "Крупный текст легче читать.",
+    textSizes: { normal: "Обычный", large: "Крупный" },
     style: "Стиль",
     styleHint: "Меняет цвета, формы и шрифт. Видите только вы.",
     styles: {
@@ -563,6 +569,8 @@ const ru: Messages = {
   },
   languages: { en: "English", ru: "Русский", uz: "O‘zbekcha" },
   serverMessages: {
+    "Density and text size need the database script 0022_density_text_size.sql. Ask the admin to run it in Supabase.":
+      "Для плотности и размера текста нужен скрипт базы данных 0022_density_text_size.sql. Попросите администратора запустить его в Supabase.",
     "This style needs the database script 0021_styles.sql. Ask the admin to run it in Supabase.":
       "Для этого стиля нужен скрипт базы данных 0021_styles.sql. Попросите администратора запустить его в Supabase.",
     "This filter needs the database script 0020_registry.sql. Ask the admin to run it in Supabase.": "Для этого фильтра нужен скрипт базы данных 0020_registry.sql. Попросите администратора запустить его в Supabase.",

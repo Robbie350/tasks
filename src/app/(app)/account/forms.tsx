@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { AArrowUp, ALargeSmall, Check, Monitor, Moon, Rows3, Rows4, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,10 +16,12 @@ import {
   STYLE_PREVIEW,
   applyPreferencesInBrowser,
   isStyle,
-  type Accent,
   type ClassicAccent,
+  type Density,
+  type Look,
   type Locale,
   type Style,
+  type TextSize,
   type Theme,
 } from "@/lib/preferences";
 import { Avatar } from "@/components/board/avatar";
@@ -71,46 +73,95 @@ const THEME_OPTIONS: { value: Theme; icon: React.ReactNode }[] = [
   { value: "dark", icon: <Moon /> },
   { value: "system", icon: <Monitor /> },
 ];
+const DENSITY_OPTIONS: { value: Density; icon: React.ReactNode }[] = [
+  { value: "comfortable", icon: <Rows3 /> },
+  { value: "compact", icon: <Rows4 /> },
+];
+const TEXT_OPTIONS: { value: TextSize; icon: React.ReactNode }[] = [
+  { value: "normal", icon: <ALargeSmall /> },
+  { value: "large", icon: <AArrowUp /> },
+];
 
-export function AppearanceForm({ theme, accent }: { theme: Theme; accent: Accent }) {
+/** A row of buttons where exactly one is chosen. */
+function Segmented<T extends string>({
+  legend,
+  hint,
+  value,
+  onChange,
+  options,
+}: {
+  legend: string;
+  hint?: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; icon: React.ReactNode; label: string }[];
+}) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">{legend}</legend>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      <div className="inline-flex flex-wrap rounded-lg border p-1">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm [&_svg]:size-4",
+              value === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {o.icon}
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function AppearanceForm({ theme, accent, density, textSize }: Look) {
   const { t: tt } = useT();
-  const [t, setT] = useState(theme);
-  const [a, setA] = useState(accent);
+  const [look, setLook] = useState<Look>({ theme, accent, density, textSize });
+  const a = look.accent;
   const [lastClassic, setLastClassic] = useState<ClassicAccent>(isStyle(accent) ? "neutral" : accent);
   const [result, setResult] = useState<Result | null>(null);
   const [, start] = useTransition();
 
   // Apply instantly, then save in the background.
-  function update(next: { theme?: Theme; accent?: Accent }) {
-    const p = { theme: next.theme ?? t, accent: next.accent ?? a };
-    setT(p.theme);
-    setA(p.accent);
+  function update(next: Partial<Look>) {
+    const p = { ...look, ...next };
+    setLook(p);
     applyPreferencesInBrowser(p);
     start(async () => setResult(await saveProfile(p)));
   }
 
   return (
     <div className="space-y-5">
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">{tt("account.theme")}</legend>
-        <div className="inline-flex rounded-lg border p-1">
-          {THEME_OPTIONS.map((o) => (
-            <button
-              key={o.value}
-              type="button"
-              aria-pressed={t === o.value}
-              onClick={() => update({ theme: o.value })}
-              className={cn(
-                "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm [&_svg]:size-4",
-                t === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {o.icon}
-              {tt(`account.${o.value}`)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <Segmented
+        legend={tt("account.theme")}
+        value={look.theme}
+        onChange={(v) => update({ theme: v })}
+        options={THEME_OPTIONS.map((o) => ({ ...o, label: tt(`account.${o.value}`) }))}
+      />
+
+      <div className="flex flex-wrap gap-x-8 gap-y-5">
+        <Segmented
+          legend={tt("account.density")}
+          hint={tt("account.densityHint")}
+          value={look.density}
+          onChange={(v) => update({ density: v })}
+          options={DENSITY_OPTIONS.map((o) => ({ ...o, label: tt(`account.densities.${o.value}`) }))}
+        />
+        <Segmented
+          legend={tt("account.textSize")}
+          hint={tt("account.textSizeHint")}
+          value={look.textSize}
+          onChange={(v) => update({ textSize: v })}
+          options={TEXT_OPTIONS.map((o) => ({ ...o, label: tt(`account.textSizes.${o.value}`) }))}
+        />
+      </div>
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{tt("account.style")}</legend>

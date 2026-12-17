@@ -701,6 +701,25 @@
   background: var(--board-surface);
 }
 
+/* ---------------------------------------------------------------------------
+   Text size and density (Account > Appearance), set on <html>.
+   Large text scales every rem-based size; compact tightens the board and tables.
+   Plain CSS on purpose: it must win over the components' own spacing classes.
+   --------------------------------------------------------------------------- */
+html[data-text="large"] { font-size: 112.5%; }
+
+[data-density="compact"] .app-header { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+[data-density="compact"] .board-columns { gap: 0.625rem; }
+[data-density="compact"] .board-column { padding: 0.5rem; }
+[data-density="compact"] .board-column > header { margin-bottom: 0.5rem; }
+[data-density="compact"] .board-column-list { gap: 0.375rem; min-height: 4rem; }
+[data-density="compact"] .task-card { padding: 0.5rem 0.625rem; }
+[data-density="compact"] .task-card-labels { margin-bottom: 0.25rem; }
+[data-density="compact"] .task-card-meta { margin-top: 0.375rem; }
+/* The manager stays visible in the task panel. */
+[data-density="compact"] .task-card-creator { display: none; }
+[data-density="compact"] .data-table :is(th, td) { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+
 /* Registry summary charts: one colour per execution status (validated for
    colour-blind readers on the light and dark card surfaces). */
 :root {

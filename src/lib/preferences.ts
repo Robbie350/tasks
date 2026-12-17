@@ -9,6 +9,8 @@ export const STYLES = ["board", "calm", "coral", "sky", "ocean", "forest", "suns
 /** Both are stored in the same "accent" field (profiles.accent, cookie, data-accent). */
 export const ACCENTS = [...CLASSIC_ACCENTS, ...STYLES] as const;
 export const LOCALES = ["en", "ru", "uz"] as const;
+export const DENSITIES = ["comfortable", "compact"] as const;
+export const TEXT_SIZES = ["normal", "large"] as const;
 
 export type Theme = (typeof THEMES)[number];
 export type ClassicAccent = (typeof CLASSIC_ACCENTS)[number];
@@ -18,11 +20,29 @@ export type Accent = (typeof ACCENTS)[number];
 export const isStyle = (a: Accent): a is Style => (STYLES as readonly string[]).includes(a);
 export type Locale = (typeof LOCALES)[number];
 
-export type Preferences = { theme: Theme; accent: Accent; locale: Locale };
+export type Density = (typeof DENSITIES)[number];
+export type TextSize = (typeof TEXT_SIZES)[number];
 
-export const DEFAULT_PREFERENCES: Preferences = { theme: "system", accent: "neutral", locale: "en" };
+export type Preferences = { theme: Theme; accent: Accent; locale: Locale; density: Density; textSize: TextSize };
 
-export const PREF_COOKIES = { theme: "pref-theme", accent: "pref-accent", locale: "pref-locale" } as const;
+export const DEFAULT_PREFERENCES: Preferences = {
+  theme: "system",
+  accent: "neutral",
+  locale: "en",
+  density: "comfortable",
+  textSize: "normal",
+};
+
+export const PREF_COOKIES = {
+  theme: "pref-theme",
+  accent: "pref-accent",
+  locale: "pref-locale",
+  density: "pref-density",
+  textSize: "pref-text",
+} as const;
+
+/** The appearance part of the preferences (everything but the language). */
+export type Look = Pick<Preferences, "theme" | "accent" | "density" | "textSize">;
 
 export const ACCENT_SWATCH: Record<ClassicAccent, string> = {
   neutral: "oklch(0.205 0 0)",
@@ -48,11 +68,16 @@ export const STYLE_PREVIEW: Record<Style, { header: string; page: string; column
 const pick = <T extends readonly string[]>(list: T, v: unknown, d: T[number]): T[number] =>
   typeof v === "string" && (list as readonly string[]).includes(v) ? (v as T[number]) : d;
 
-export function normalizePreferences(raw: Partial<Record<keyof Preferences, unknown>>): Preferences {
+/** Accepts camelCase keys or the profile's column names (text_size). */
+export function normalizePreferences(
+  raw: Partial<Record<keyof Preferences | "text_size", unknown>>
+): Preferences {
   return {
     theme: pick(THEMES, raw.theme, DEFAULT_PREFERENCES.theme),
     accent: pick(ACCENTS, raw.accent, DEFAULT_PREFERENCES.accent),
     locale: pick(LOCALES, raw.locale, DEFAULT_PREFERENCES.locale),
+    density: pick(DENSITIES, raw.density, DEFAULT_PREFERENCES.density),
+    textSize: pick(TEXT_SIZES, raw.textSize ?? raw.text_size, DEFAULT_PREFERENCES.textSize),
   };
 }
 
@@ -60,15 +85,21 @@ export function normalizePreferences(raw: Partial<Record<keyof Preferences, unkn
 export const THEME_BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var m=window.matchMedia('(prefers-color-scheme: dark)');function a(){if(d.dataset.theme==='system'){d.classList.toggle('dark',m.matches)}}a();m.addEventListener('change',a)}catch(e){}})();`;
 
 /** Apply in the browser right away (used by the account page for instant preview). */
-export function applyPreferencesInBrowser(p: Pick<Preferences, "theme" | "accent">) {
+export function applyPreferencesInBrowser(p: Look) {
   const d = document.documentElement;
   d.dataset.theme = p.theme;
   d.dataset.accent = p.accent;
+  d.dataset.density = p.density;
+  d.dataset.text = p.textSize;
   const dark =
     p.theme === "dark" ||
     (p.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   d.classList.toggle("dark", dark);
   const year = 60 * 60 * 24 * 365;
-  document.cookie = `${PREF_COOKIES.theme}=${p.theme}; path=/; max-age=${year}; samesite=lax`;
-  document.cookie = `${PREF_COOKIES.accent}=${p.accent}; path=/; max-age=${year}; samesite=lax`;
+  const set = (name: string, value: string) =>
+    (document.cookie = `${name}=${value}; path=/; max-age=${year}; samesite=lax`);
+  set(PREF_COOKIES.theme, p.theme);
+  set(PREF_COOKIES.accent, p.accent);
+  set(PREF_COOKIES.density, p.density);
+  set(PREF_COOKIES.textSize, p.textSize);
 }

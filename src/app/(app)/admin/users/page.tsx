@@ -61,7 +61,7 @@ export default async function UsersPage() {
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="data-table w-full min-w-[760px] text-sm">
             <thead className="border-b text-left text-xs text-muted-foreground uppercase">
               <tr>
                 <th className="px-4 py-3 font-medium">{t("users.colName")}</th>

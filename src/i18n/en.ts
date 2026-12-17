@@ -259,6 +259,12 @@ const en = {
     dark: "Dark",
     system: "System",
     accent: "Accent colour",
+    density: "Density",
+    densityHint: "Compact fits more tasks on the screen.",
+    densities: { comfortable: "Comfortable", compact: "Compact" },
+    textSize: "Text size",
+    textSizeHint: "Large makes everything easier to read.",
+    textSizes: { normal: "Normal", large: "Large" },
     style: "Style",
     styleHint: "Changes the colours, shapes and font. Only you see it.",
     styles: {

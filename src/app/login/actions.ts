@@ -45,6 +45,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   jar.set(PREF_COOKIES.theme, prefs.theme, opts);
   jar.set(PREF_COOKIES.accent, prefs.accent, opts);
   jar.set(PREF_COOKIES.locale, prefs.locale, opts);
+  jar.set(PREF_COOKIES.density, prefs.density, opts);
+  jar.set(PREF_COOKIES.textSize, prefs.textSize, opts);
 
   redirect("/");
 }

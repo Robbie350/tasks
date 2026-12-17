@@ -11,6 +11,8 @@ export type Profile = {
   theme: import("@/lib/preferences").Theme;
   accent: import("@/lib/preferences").Accent;
   locale: import("@/lib/preferences").Locale;
+  density: import("@/lib/preferences").Density;
+  textSize: import("@/lib/preferences").TextSize;
   /** Missing (undefined) until the departments script (0018) has run. */
   department_id?: string | null;
 };

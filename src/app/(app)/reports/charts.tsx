@@ -25,7 +25,7 @@ export function WeeklyChart({ weeks }: { weeks: Week[] }) {
         {/* gridlines + y labels */}
         {ticks.map((v) => (
           <div key={v} className="absolute inset-x-0 flex items-center" style={{ bottom: `${(v / max) * 100}%` }}>
-            <span className="w-6 -translate-y-1/2 pr-1 text-right text-[10px] text-muted-foreground tabular-nums">{v}</span>
+            <span className="w-6 -translate-y-1/2 pr-1 text-right text-[0.625rem] text-muted-foreground tabular-nums">{v}</span>
             <span className="h-px flex-1 -translate-y-1/2 bg-border" />
           </div>
         ))}
@@ -62,7 +62,7 @@ export function WeeklyChart({ weeks }: { weeks: Week[] }) {
         </div>
       </div>
       {/* x labels: first, middle and last week, to avoid collisions */}
-      <div className="mt-1 flex justify-between pl-7 text-[10px] text-muted-foreground">
+      <div className="mt-1 flex justify-between pl-7 text-[0.625rem] text-muted-foreground">
         {[weeks[0], weeks[Math.floor(weeks.length / 2)], weeks.at(-1)].filter(Boolean).map((w) => (
           <span key={w!.week_start}>{formatDay(w!.week_start, months)}</span>
         ))}

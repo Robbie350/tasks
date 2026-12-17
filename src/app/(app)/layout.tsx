@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="app-shell min-h-screen">
       <AppHeader profile={profile} />
       <RealtimeRefresher userId={profile.id} />
-      <PrefsSync theme={profile.theme} accent={profile.accent} />
+      <PrefsSync theme={profile.theme} accent={profile.accent} density={profile.density} textSize={profile.textSize} />
       {children}
     </div>
   );

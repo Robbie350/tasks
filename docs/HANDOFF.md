@@ -48,6 +48,7 @@ Run in order in the Supabase SQL Editor; all are safe to re-run.
 | 0019_basis_and_problems | task Basis (admin-managed list, picked by managers) and Problem (written by people on the task / managers; notifies the creating manager) |
 | 0020_registry | `finished_late()` for the Registry's on-time / late filter |
 | 0021_styles | widens `profiles_accent_check` for the 8 personal styles (stored in `accent`) |
+| 0022_density_text_size | `density`, `text_size` on profiles; `update_my_profile()` takes them (6 arguments) |
 
 **Deployment status:** the owner confirmed through roughly 0012 and the dashboard
 being deployed. Whether **0013–0017** have all been run, and whether the latest
@@ -83,7 +84,7 @@ Dashboard shows the real error instead of crashing.
 | My board (personal) | `src/app/(app)/me`, `src/components/personal/*` |
 | Users (admin) | `src/app/(app)/admin/users/*` |
 | My account (name, photo, password, language, theme, Telegram, admin bot setup) | `src/app/(app)/account/*` |
-| Styles (8 full looks + Classic with accent colours): tokens per `[data-accent]` in `globals.css` (header, column, card, board surface, font, radius); fonts from `next/font` in `src/app/layout.tsx`; list in `src/lib/preferences.ts` | `globals.css`, `preferences.ts`, `account/forms.tsx` |
+| Styles (8 full looks + Classic with accent colours): tokens per `[data-accent]` in `globals.css` (header, column, card, board surface, font, radius); density / text size via `data-density` / `data-text` on `<html>` (CSS hooks `task-card*`, `board-column*`, `data-table`); fonts from `next/font` in `src/app/layout.tsx`; list in `src/lib/preferences.ts` | `globals.css`, `preferences.ts`, `account/forms.tsx` |
 | Notifications bell, live updates | `src/components/notification-bell.tsx`, `src/components/realtime-refresher.tsx` |
 | Telegram | `src/lib/telegram.ts`, `src/app/api/telegram/webhook/route.ts` |
 | Translations | `src/i18n/{en,ru,uz}.ts` |

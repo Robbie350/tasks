@@ -30,6 +30,8 @@ export default async function RootLayout({
     theme: jar.get(PREF_COOKIES.theme)?.value,
     accent: jar.get(PREF_COOKIES.accent)?.value,
     locale: jar.get(PREF_COOKIES.locale)?.value,
+    density: jar.get(PREF_COOKIES.density)?.value,
+    textSize: jar.get(PREF_COOKIES.textSize)?.value,
   });
 
   const messages = await loadMessages(prefs.locale);
@@ -40,6 +42,8 @@ export default async function RootLayout({
       className={prefs.theme === "dark" ? `dark ${fontVars}` : fontVars}
       data-theme={prefs.theme}
       data-accent={prefs.accent}
+      data-density={prefs.density}
+      data-text={prefs.textSize}
       // The boot script may add "dark" before React hydrates.
       suppressHydrationWarning
     >

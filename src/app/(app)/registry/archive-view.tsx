@@ -256,7 +256,7 @@ export function ArchiveView({
       {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{tr(error)}</p>}
 
       <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
-        <table className="w-full min-w-[1280px] text-sm">
+        <table className="data-table w-full min-w-[1280px] text-sm">
           <thead className="border-b text-left text-xs text-muted-foreground">
             <tr>
               <th className="w-14 px-3 py-3 font-medium">{t("archive.colNumber")}</th>
@@ -306,7 +306,7 @@ export function ArchiveView({
                           .map((id) => labelsById.get(id))
                           .filter((l): l is TeamLabel => Boolean(l))
                           .map((l) => (
-                            <span key={l.id} className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium", CHIP[isColor(l.color) ? l.color : "gray"])}>
+                            <span key={l.id} className={cn("rounded px-1.5 py-0.5 text-[0.6875rem] font-medium", CHIP[isColor(l.color) ? l.color : "gray"])}>
                               {l.name}
                             </span>
                           ))}

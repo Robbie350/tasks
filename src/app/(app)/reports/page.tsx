@@ -103,7 +103,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <div key={tile.label} className="rounded-xl border bg-card p-4 shadow-xs">
             <p className="text-xs text-muted-foreground">{tile.label}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{tile.value}</p>
-            {tile.hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{tile.hint}</p>}
+            {tile.hint && <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">{tile.hint}</p>}
           </div>
         ))}
       </section>
@@ -143,7 +143,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                       style={{ width: `${Math.max(2, (Number(c.median_hours) / maxMedian) * 100)}%` }}
                     />
                   </div>
-                  <p className="text-[11px] text-muted-foreground">{tn("reports.basedOn", Number(c.stays))}</p>
+                  <p className="text-[0.6875rem] text-muted-foreground">{tn("reports.basedOn", Number(c.stays))}</p>
                 </li>
               ))}
             </ul>
@@ -160,7 +160,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <p className="text-sm text-muted-foreground">{t("reports.noData")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm">
+            <table className="data-table w-full min-w-[520px] text-sm">
               <thead className="border-b text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="py-2 pr-3 font-medium">{t("reports.colPerson")}</th>
@@ -174,7 +174,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   <tr key={p.user_id} className="border-b last:border-0">
                     <td className="py-2 pr-3">
                       <span className="flex items-center gap-2">
-                        <Avatar id={p.user_id} name={p.full_name} url={avatars.get(p.user_id)} className="size-6 text-[10px] ring-0" />
+                        <Avatar id={p.user_id} name={p.full_name} url={avatars.get(p.user_id)} className="size-6 text-[0.625rem] ring-0" />
                         {p.full_name}
                       </span>
                     </td>

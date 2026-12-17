@@ -22,18 +22,26 @@ export async function saveProfile(input: { fullName?: string } & Partial<Prefere
       theme: input.theme ?? me.theme,
       accent: input.accent ?? me.accent,
       locale: input.locale ?? me.locale,
+      density: input.density ?? me.density,
+      textSize: input.textSize ?? me.textSize,
     });
+    // Density and text size are sent only when they change, so the other
+    // settings keep saving before script 0022 has been run.
+    const layoutChanged = prefs.density !== me.density || prefs.textSize !== me.textSize;
     const supabase = await createClient();
     const { error } = await supabase.rpc("update_my_profile", {
       p_full_name: input.fullName ?? null,
       p_theme: prefs.theme,
       p_accent: prefs.accent,
       p_locale: prefs.locale,
+      ...(layoutChanged ? { p_density: prefs.density, p_text_size: prefs.textSize } : {}),
     });
     if (error) {
       // The new styles need script 0021; until then the database refuses them.
       if (error.message.includes("profiles_accent_check"))
         return { ok: false, error: "This style needs the database script 0021_styles.sql. Ask the admin to run it in Supabase." };
+      if (layoutChanged && (error.code === "PGRST202" || error.message.includes("update_my_profile")))
+        return { ok: false, error: "Density and text size need the database script 0022_density_text_size.sql. Ask the admin to run it in Supabase." };
       return { ok: false, error: error.message };
     }
 
@@ -42,6 +50,8 @@ export async function saveProfile(input: { fullName?: string } & Partial<Prefere
     jar.set(PREF_COOKIES.theme, prefs.theme, opts);
     jar.set(PREF_COOKIES.accent, prefs.accent, opts);
     jar.set(PREF_COOKIES.locale, prefs.locale, opts);
+    jar.set(PREF_COOKIES.density, prefs.density, opts);
+    jar.set(PREF_COOKIES.textSize, prefs.textSize, opts);
 
     revalidatePath("/", "layout");
     return { ok: true, message: "Saved." };

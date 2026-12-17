@@ -47,7 +47,7 @@ export function Avatar({
     <span
       title={name}
       className={cn(
-        "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-2 ring-card",
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold ring-2 ring-card",
         colorFor(id),
         className
       )}
@@ -74,7 +74,7 @@ export function AvatarStack({
       {extra > 0 && (
         <span
           title={people.slice(max).map((p) => p.full_name).join(", ")}
-          className="inline-flex size-7 items-center justify-center rounded-full bg-muted text-[11px] font-semibold ring-2 ring-card"
+          className="inline-flex size-7 items-center justify-center rounded-full bg-muted text-[0.6875rem] font-semibold ring-2 ring-card"
         >
           +{extra}
         </span>
