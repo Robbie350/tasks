@@ -38,7 +38,7 @@ export async function AppHeader({ profile }: { profile: Profile }) {
         >
           <span>
             <span className="block text-sm font-medium">{profile.full_name}</span>
-            <span className="block text-xs text-header-foreground/70">{t(`roles.${profile.role}`)}</span>
+            <span className="block text-xs text-header-foreground/90">{t(`roles.${profile.role}`)}</span>
           </span>
           <Avatar id={profile.id} name={profile.full_name} url={profile.avatar_url} className="size-8 ring-0" />
         </Link>

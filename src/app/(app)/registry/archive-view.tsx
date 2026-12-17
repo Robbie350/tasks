@@ -235,7 +235,7 @@ export function ArchiveView({
           <p className="text-sm font-medium">{tn("archive.results", total)}</p>
           <Link
             href={href({ scope: query.scope === "overdue" ? "open" : "overdue", page: 1 })}
-            aria-pressed={query.scope === "overdue"}
+            aria-current={query.scope === "overdue" ? "true" : undefined}
             className={cn(
               "rounded-full border px-3 py-1 text-xs font-medium",
               query.scope === "overdue"
@@ -352,11 +352,17 @@ export function ArchiveView({
                   </td>
                   <td
                     className={cn(
-                      "px-3 py-3 text-right font-medium tabular-nums",
+                      "px-3 py-3 text-right font-medium whitespace-nowrap tabular-nums",
                       left === null ? "text-muted-foreground" : left < 0 ? "text-red-600 dark:text-red-400" : state === "due_soon" ? "text-amber-700 dark:text-amber-400" : ""
                     )}
                   >
-                    {left ?? "—"}
+                    {left === null
+                      ? "—"
+                      : left < 0
+                        ? tn("summary.daysOverdue", -left)
+                        : left === 0
+                          ? t("summary.dueToday")
+                          : tn("summary.daysLeft", left)}
                   </td>
                   {bases && (
                     <td className="px-3 py-3 text-xs">

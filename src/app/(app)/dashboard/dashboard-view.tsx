@@ -341,6 +341,7 @@ function MineView({ data, me, today }: { data: DashboardData; me: { id: string; 
 
 function TeamView({ data, today }: { data: DashboardData; today: string }) {
   const { t, tn } = useT();
+  const [showIdle, setShowIdle] = useState(false);
   const team = data.team!;
   const open = data.openTasks;
   const overdue = open.filter((x) => x.due_date && x.due_date < today).sort((a, b) => a.due_date!.localeCompare(b.due_date!));
@@ -370,6 +371,10 @@ function TeamView({ data, today }: { data: DashboardData; today: string }) {
     })
     .sort((a, b) => b.open - a.open || b.finished - a.finished);
   const maxOpen = Math.max(1, ...workload.map((w) => w.open));
+  // People with nothing open, in review or finished are folded away by default.
+  const busy = workload.filter((w) => w.open + w.review + w.finished > 0);
+  const idleCount = workload.length - busy.length;
+  const shownWorkload = showIdle ? workload : busy;
 
   return (
     <div className="space-y-6">
@@ -419,7 +424,7 @@ function TeamView({ data, today }: { data: DashboardData; today: string }) {
                 </tr>
               </thead>
               <tbody>
-                {workload.map((w) => (
+                {shownWorkload.map((w) => (
                   <tr key={w.person.id} className="border-t">
                     <td className="py-2 pr-2">
                       <Link href={`/registry?person=${w.person.id}`} className="flex items-center gap-2 hover:underline">
@@ -445,6 +450,16 @@ function TeamView({ data, today }: { data: DashboardData; today: string }) {
               </tbody>
             </table>
           </div>
+          {idleCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowIdle((v) => !v)}
+              aria-expanded={showIdle}
+              className="mt-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {showIdle ? t("dashboard.hideIdle") : t("dashboard.showIdle", { n: idleCount })}
+            </button>
+          )}
         </Panel>
       </div>
 

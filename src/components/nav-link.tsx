@@ -14,7 +14,7 @@ export function NavLink({ href, children }: { href: string; children: React.Reac
         "rounded-md px-3 py-1.5 transition-colors",
         active
           ? "bg-nav-active font-medium text-header-foreground"
-          : "text-header-foreground/70 hover:text-header-foreground"
+          : "text-header-foreground/90 hover:text-header-foreground"
       )}
     >
       {children}

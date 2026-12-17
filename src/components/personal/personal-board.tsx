@@ -27,6 +27,7 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   CheckSquare,
   ChevronLeft,
+  GripVertical,
   ChevronRight,
   Lock,
   MessageSquare,
@@ -582,15 +583,26 @@ function ColumnView({
             className="h-7 bg-background"
           />
         ) : (
-          <h2
-            {...attributes}
-            {...listeners}
-            onDoubleClick={() => setRenaming(true)}
-            className="min-w-0 flex-1 cursor-grab truncate px-1 text-sm font-semibold active:cursor-grabbing"
-            title={column.title}
-          >
-            {column.title}
-          </h2>
+          <>
+            {/* A real button is the drag handle, so the title stays a heading. */}
+            <button
+              type="button"
+              {...attributes}
+              {...listeners}
+              aria-label={t("personal.dragColumn")}
+              title={t("personal.dragColumn")}
+              className="-ml-1 shrink-0 cursor-grab rounded p-0.5 text-muted-foreground hover:text-foreground active:cursor-grabbing"
+            >
+              <GripVertical className="size-4" aria-hidden />
+            </button>
+            <h2
+              onDoubleClick={() => setRenaming(true)}
+              className="min-w-0 flex-1 truncate text-sm font-semibold"
+              title={column.title}
+            >
+              {column.title}
+            </h2>
+          </>
         )}
         <span className="rounded-full bg-background/80 px-2 py-0.5 text-xs font-medium text-muted-foreground">
           {cards.length}

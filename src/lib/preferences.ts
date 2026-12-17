@@ -50,15 +50,15 @@ export const ACCENT_SWATCH: Record<ClassicAccent, string> = {
   green: "oklch(0.527 0.154 150.069)",
   violet: "oklch(0.541 0.281 293.009)",
   orange: "oklch(0.553 0.195 38.402)",
-  rose: "oklch(0.586 0.253 17.585)",
+  rose: "oklch(0.55 0.23 17)",
 };
 
 /** Small preview of each style (light mode) for the Account page. */
 export const STYLE_PREVIEW: Record<Style, { header: string; page: string; column: string; card: string; accent: string; font: string }> = {
   board: { header: "#0c66e4", page: "linear-gradient(135deg,#0c66e4,#6e5dc6)", column: "#f1f2f4", card: "#fff", accent: "#0c66e4", font: "var(--font-inter)" },
-  calm: { header: "#fbfbfa", page: "#fbfbfa", column: "#f1f1ef", card: "#fff", accent: "#2383e2", font: "var(--font-inter)" },
+  calm: { header: "#fbfbfa", page: "#fbfbfa", column: "#f1f1ef", card: "#fff", accent: "#1a6fc4", font: "var(--font-inter)" },
   coral: { header: "#fff", page: "#f6f8f9", column: "#fff", card: "#fff", accent: "#f06a6a", font: "var(--font-manrope)" },
-  sky: { header: "#168acd", page: "#dfe8f0", column: "#eef4f9", card: "#fff", accent: "#2aabee", font: "var(--font-roboto)" },
+  sky: { header: "#0d6aa1", page: "#dfe8f0", column: "#eef4f9", card: "#fff", accent: "#2aabee", font: "var(--font-roboto)" },
   ocean: { header: "#0f2a44", page: "#eef5fb", column: "#e2edf7", card: "#fff", accent: "#0e9aa7", font: "var(--font-manrope)" },
   forest: { header: "#fbfaf5", page: "#f4f2ea", column: "#ebe8dc", card: "#fffefb", accent: "#2f7d4f", font: "var(--font-nunito)" },
   sunset: { header: "linear-gradient(90deg,#ea580c,#db2777)", page: "#fff6ef", column: "#ffeadb", card: "#fff", accent: "#ea580c", font: "var(--font-manrope)" },
