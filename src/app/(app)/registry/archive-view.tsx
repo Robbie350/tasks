@@ -183,6 +183,11 @@ export function ArchiveView({
               ))}
             </Select>
           )}
+          <Select name="creator" defaultValue={query.creator} aria-label={t("archive.anyCreator")} className={filterSelect}>
+            <option value="">{t("archive.anyCreator")}</option>
+            <option value="managers">{t("archive.createdByManagers")}</option>
+            <option value="specialists">{t("archive.createdBySpecialists")}</option>
+          </Select>
           <Select name="priority" defaultValue={query.priority} aria-label={t("archive.allPriorities")} className={filterSelect}>
             <option value="">{t("archive.allPriorities")}</option>
             <option value="high">{t("priority.high")}</option>

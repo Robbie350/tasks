@@ -50,6 +50,7 @@ Run in order in the Supabase SQL Editor; all are safe to re-run.
 | 0021_styles | widens `profiles_accent_check` for the 8 personal styles (stored in `accent`) |
 | 0022_density_text_size | `density`, `text_size` on profiles; `update_my_profile()` takes them (6 arguments) |
 | 0023_default_style_ocean | default `accent` = ocean; moves existing neutral users once |
+| 0024_specialists_create_tasks | `create_task` for specialists, `add_task_assignees`, `remove_task_assignee`, `_require_editor` (managers or the creator), problem alerts to managers |
 
 **Deployment status:** the owner confirmed through roughly 0012 and the dashboard
 being deployed. Whether **0013–0017** have all been run, and whether the latest
@@ -62,10 +63,13 @@ Dashboard shows the real error instead of crashing.
   **delete**), manages board columns/steps, **deletes tasks**, sees Reports and the
   Team dashboard. Cannot create, move or approve tasks. Can't change own role or
   deactivate/delete self.
-- **Manager:** creates/edits tasks, labels, assigns; approves/rejects only tasks
-  they are **not** on (reject needs a note); sees Reports.
+- **Manager:** creates/edits any task, labels, assigns, invites and **removes**
+  people; approves/rejects only tasks they are **not** on (reject needs a note);
+  sees Reports.
 - **Specialist:** grabs, joins, leaves, moves own tasks forward, notes,
-  checklists, files.
+  checklists, files. Since 0024 also **creates tasks** (always on them),
+  **invites** colleagues onto tasks they're on, and edits tasks they created
+  (not labels). Problem alerts on their tasks go to all managers.
 - **Flow:** Unassigned → To Do → In Progress → Review → Done. Assignees move one
   step at a time (through admin-added steps); a task leaves a stage only from its
   last step; approve only from the last Review step; reject from any Review step

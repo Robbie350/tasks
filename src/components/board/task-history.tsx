@@ -47,6 +47,8 @@ export function describe(a: Activity, people: Map<string, Person>, t: Translator
       return t("history.assigned", { name: name(a.details.user_id) });
     case "grabbed":
       return t("history.grabbed");
+    case "removed":
+      return t("history.removed", { name: name(a.details.user_id) });
     case "joined":
       return t("history.joined");
     case "left":

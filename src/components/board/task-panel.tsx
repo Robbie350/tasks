@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Trash2, TriangleAlert, X } from "lucide-react";
+import { Trash2, TriangleAlert, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,9 @@ import { useConfirm } from "@/components/confirm-dialog";
 import {
   canEdit,
   canGrab,
+  canInvite,
+  canLabel,
+  canRemovePerson,
   canReportProblem,
   canJoin,
   canLeave,
@@ -24,7 +27,16 @@ import {
   isAssignee,
   type Me,
 } from "@/lib/rules";
-import { deleteTask, rejectTask, setTaskBasis, setTaskLabels, setTaskProblem, updateTask } from "@/app/(app)/task-actions";
+import {
+  addTaskAssignees,
+  deleteTask,
+  rejectTask,
+  removeTaskAssignee,
+  setTaskBasis,
+  setTaskLabels,
+  setTaskProblem,
+  updateTask,
+} from "@/app/(app)/task-actions";
 import type { BoardActions } from "./board";
 import { Avatar } from "./avatar";
 import { DueDate } from "./due-date";
@@ -174,16 +186,16 @@ function PanelBody({
             {bases && <ProblemBox task={task} people={people} me={me} actions={actions} />}
 
             {/* Labels: managers toggle them, everyone sees them */}
-            {(labels.length > 0 && (canEdit(me) || task.label_ids.length > 0)) && (
+            {(labels.length > 0 && (canLabel(me) || task.label_ids.length > 0)) && (
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold">{t("board.labels")}</h3>
                 <div className="flex flex-wrap gap-1.5">
                   {labels
-                    .filter((l) => canEdit(me) || task.label_ids.includes(l.id))
+                    .filter((l) => canLabel(me) || task.label_ids.includes(l.id))
                     .map((l) => {
                       const on = task.label_ids.includes(l.id);
                       const chip = cn("rounded px-2 py-1 text-xs font-medium", CHIP[isColor(l.color) ? l.color : "gray"]);
-                      return canEdit(me) ? (
+                      return canLabel(me) ? (
                         <button
                           key={l.id}
                           aria-pressed={on}
@@ -254,10 +266,26 @@ function PanelBody({
                       <span className="ml-auto text-xs text-muted-foreground">
                         {t(`roles.${p.role}`)}
                       </span>
+                      {canRemovePerson(task, me) && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="-my-1 size-7 text-muted-foreground"
+                          aria-label={t("panel.removePerson", { name: p.full_name })}
+                          title={t("panel.removePerson", { name: p.full_name })}
+                          onClick={async () => {
+                            if (await confirm({ message: t("panel.removeConfirm", { name: p.full_name }), confirmLabel: t("panel.remove") }))
+                              actions.run(() => removeTaskAssignee(task.id, p.id));
+                          }}
+                        >
+                          <X className="size-4" />
+                        </Button>
+                      )}
                     </li>
                   ))}
                 </ul>
               )}
+              {canInvite(task, me) && <InvitePicker task={task} people={people} actions={actions} />}
             </section>
 
             <TaskChecklist
@@ -351,7 +379,7 @@ function PanelBody({
         </footer>
       )}
 
-      {canEdit(me) && mode === "view" && (
+      {canEdit(task, me) && mode === "view" && (
         <footer className="border-t p-4">
           <Button variant="outline" className="w-full" onClick={() => setMode("edit")}>
             {t("panel.editTask")}
@@ -625,5 +653,65 @@ function ProblemBox({
         </div>
       )}
     </section>
+  );
+}
+
+/** Pick colleagues to add to the task; they get an "assigned" notification. */
+function InvitePicker({ task, people, actions }: { task: Task; people: Map<string, Person>; actions: BoardActions }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const candidates = [...people.values()]
+    .filter((p) => p.is_active && p.role !== "admin" && !task.assignee_ids.includes(p.id))
+    .sort((a, b) => a.full_name.localeCompare(b.full_name));
+
+  if (candidates.length === 0) return null;
+  if (!open)
+    return (
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <UserPlus /> {t("panel.invite")}
+      </Button>
+    );
+
+  return (
+    <div className="space-y-2 rounded-lg border p-3">
+      <p className="text-sm font-medium">{t("panel.inviteTitle")}</p>
+      <div className="max-h-48 space-y-1 overflow-y-auto">
+        {candidates.map((p) => (
+          <label key={p.id} className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={picked.includes(p.id)}
+              onChange={() => setPicked((s) => (s.includes(p.id) ? s.filter((x) => x !== p.id) : [...s, p.id]))}
+            />
+            <Avatar id={p.id} name={p.full_name} url={p.avatar_url} className="ring-0" />
+            <span className="text-sm">{p.full_name}</span>
+            <span className="ml-auto text-xs text-muted-foreground">{t(`roles.${p.role}`)}</span>
+          </label>
+        ))}
+      </div>
+      <div className="flex justify-end gap-2">
+        <Button variant="ghost" size="sm" onClick={() => (setOpen(false), setPicked([]))}>
+          {t("common.cancel")}
+        </Button>
+        <Button
+          size="sm"
+          disabled={picked.length === 0 || busy}
+          onClick={async () => {
+            setBusy(true);
+            const ok = await actions.run(() => addTaskAssignees(task.id, picked));
+            setBusy(false);
+            if (ok) {
+              setPicked([]);
+              setOpen(false);
+            }
+          }}
+        >
+          {t("panel.inviteAdd", { n: picked.length })}
+        </Button>
+      </div>
+    </div>
   );
 }

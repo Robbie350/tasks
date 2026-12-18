@@ -44,6 +44,16 @@ export async function queryArchive(
   }
   if (onlyTaskIds !== null && (onlyTaskIds as string[]).length === 0) return { tasks: [], total: 0 };
 
+  // Tasks created by managers, or by specialists.
+  let creatorIds: string[] | null = null;
+  if (query.creator) {
+    const role = query.creator === "managers" ? "manager" : "specialist";
+    const { data, error } = await supabase.from("profiles").select("id").eq("role", role);
+    if (error) return { tasks: [], total: 0, error: error.message };
+    creatorIds = (data ?? []).map((p) => p.id as string);
+    if (creatorIds.length === 0) return { tasks: [], total: 0 };
+  }
+
   // Search also finds tasks of people whose name matches.
   let nameTaskIds: string[] = [];
   const numberMatch = query.q.match(/^#?(\d{1,9})$/);
@@ -93,6 +103,7 @@ export async function queryArchive(
   if (onlyTaskIds !== null) req = req.in("id", onlyTaskIds);
   if (query.priority) req = req.eq("priority", query.priority);
   if (query.basis) req = req.eq("basis_id", query.basis);
+  if (creatorIds) req = req.in("created_by", creatorIds);
   if (query.label) req = req.contains("label_ids", [query.label]);
   // Date range applies to the finish date (or creation date when showing all tasks).
   const dateField = FINISHED_SCOPES.includes(query.scope) ? "done_at" : "created_at";

@@ -43,6 +43,7 @@ const uz: Messages = {
   board: {
     title: "Doska",
     manager: "Menejer: {name}",
+    createdBy: "Yaratdi: {name}",
     columnMenu: "Ustun sozlamalari",
     rename: "Nomini o‘zgartirish",
     resetName: "Standart nomga qaytarish",
@@ -82,6 +83,7 @@ const uz: Messages = {
     dueDate: "Muddat",
     assignees: "Ijrochilar",
     assigneesHint: "(ixtiyoriy; hech kim bo‘lmasa — «Tayinlanmagan»)",
+    assigneesHintSpecialist: "(siz o‘z vazifangizda doim bo‘lasiz; hamkasblarni taklif qilish uchun belgilang)",
     noPeople: "Hozircha menejer yoki mutaxassislar yo‘q.",
     startsTodo: {
       one: "«Bajarilishi kerak» ustuniga {n} ta ijrochi bilan tushadi.",
@@ -98,6 +100,12 @@ const uz: Messages = {
   panel: {
     noDescription: "Tavsif yo‘q.",
     onThisTask: "Ijrochilar",
+    invite: "Taklif qilish",
+    inviteTitle: "Vazifaga kimni qo‘shish kerak?",
+    inviteAdd: "Qo‘shish ({n})",
+    removePerson: "{name}ni vazifadan chiqarish",
+    removeConfirm: "{name}ni bu vazifadan chiqarasizmi?",
+    remove: "Chiqarish",
     join: "Qo‘shilish",
     leave: "Vazifadan chiqish",
     leaveLastTodo: "Siz oxirgi ijrochisiz. Vazifa «Tayinlanmagan» ustuniga qaytadi. Chiqasizmi?",
@@ -152,6 +160,7 @@ const uz: Messages = {
     detached: "{file} faylini o‘chirdi",
     created: "vazifani «{column}» ustunida yaratdi",
     assigned: "{name}ni tayinladi",
+    removed: "{name}ni chiqardi",
     grabbed: "vazifani oldi",
     joined: "qo‘shildi",
     left: "vazifadan chiqdi",
@@ -475,6 +484,9 @@ const uz: Messages = {
     colStage: "Doskadagi bosqich",
     allDepartments: "Barcha bo‘limlar",
     allBases: "Barcha asoslar",
+    anyCreator: "Yaratuvchi: istalgan",
+    createdByManagers: "Menejerlar yaratgan",
+    createdBySpecialists: "Mutaxassislar yaratgan",
     allPriorities: "Barcha darajalar",
     title: "Reyestr",
     subtitle: "Barcha vazifalar bir joyda — ochiq va bajarilgan, filtrlar va Excel’ga eksport bilan.",
@@ -574,6 +586,20 @@ const uz: Messages = {
   },
   languages: { en: "English", ru: "Русский", uz: "O‘zbekcha" },
   serverMessages: {
+    "Only managers and specialists can create tasks.":
+      "Vazifani faqat menejerlar va mutaxassislar yarata oladi.",
+    "Only managers and the person who created this task can edit it.":
+      "Vazifani faqat menejerlar va uni yaratgan kishi tahrirlay oladi.",
+    "Only managers and people on this task can invite others.":
+      "Boshqalarni faqat menejerlar va vazifa ijrochilari taklif qila oladi.",
+    "Only managers can remove people from a task.":
+      "Odamlarni vazifadan faqat menejerlar chiqara oladi.",
+    "That person is not on this task.":
+      "Bu kishi vazifada emas.",
+    "This needs the database script 0024_specialists_create_tasks.sql. Ask the admin to run it in Supabase.":
+      "Buning uchun 0024_specialists_create_tasks.sql ma’lumotlar bazasi skripti kerak. Administratordan uni Supabase’da ishga tushirishni so‘rang.",
+    "Creating tasks as a specialist needs the database script 0024_specialists_create_tasks.sql. Ask the admin to run it in Supabase.":
+      "Mutaxassislar vazifa yaratishi uchun 0024_specialists_create_tasks.sql ma’lumotlar bazasi skripti kerak. Administratordan uni Supabase’da ishga tushirishni so‘rang.",
     "Density and text size need the database script 0022_density_text_size.sql. Ask the admin to run it in Supabase.":
       "Zichlik va matn o‘lchami uchun 0022_density_text_size.sql ma’lumotlar bazasi skripti kerak. Administratordan uni Supabase’da ishga tushirishni so‘rang.",
     "This style needs the database script 0021_styles.sql. Ask the admin to run it in Supabase.":

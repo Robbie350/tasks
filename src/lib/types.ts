@@ -110,7 +110,8 @@ export type ActivityAction =
   | "attached"
   | "detached"
   | "problem"
-  | "problem_solved";
+  | "problem_solved"
+  | "removed";
 
 export type Activity = {
   id: number;

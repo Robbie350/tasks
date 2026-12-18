@@ -43,6 +43,7 @@ const ru: Messages = {
   board: {
     title: "Доска",
     manager: "Менеджер: {name}",
+    createdBy: "Создал(а): {name}",
     columnMenu: "Настройки колонки",
     rename: "Переименовать",
     resetName: "Вернуть стандартное название",
@@ -82,6 +83,7 @@ const ru: Messages = {
     dueDate: "Срок",
     assignees: "Исполнители",
     assigneesHint: "(необязательно; без исполнителей — «Не назначено»)",
+    assigneesHintSpecialist: "(вы всегда участвуете в своей задаче; отметьте коллег, чтобы пригласить их)",
     noPeople: "Пока нет менеджеров и специалистов.",
     startsTodo: {
       one: "Попадёт в «К выполнению», {n} исполнитель.",
@@ -98,6 +100,12 @@ const ru: Messages = {
   panel: {
     noDescription: "Нет описания.",
     onThisTask: "Исполнители",
+    invite: "Пригласить",
+    inviteTitle: "Кого добавить в задачу?",
+    inviteAdd: "Добавить ({n})",
+    removePerson: "Убрать {name} из задачи",
+    removeConfirm: "Убрать {name} из этой задачи?",
+    remove: "Убрать",
     join: "Присоединиться",
     leave: "Выйти из задачи",
     leaveLastTodo: "Вы последний исполнитель. Задача вернётся в «Не назначено». Выйти?",
@@ -152,6 +160,7 @@ const ru: Messages = {
     detached: "удалил(а) файл {file}",
     created: "создал(а) задачу в колонке «{column}»",
     assigned: "назначил(а) {name}",
+    removed: "убрал(а) {name}",
     grabbed: "взял(а) задачу",
     joined: "присоединился(-ась)",
     left: "вышел(вышла) из задачи",
@@ -475,6 +484,9 @@ const ru: Messages = {
     colStage: "Этап на доске",
     allDepartments: "Все отделы",
     allBases: "Все основания",
+    anyCreator: "Создатель: любой",
+    createdByManagers: "Созданы менеджерами",
+    createdBySpecialists: "Созданы специалистами",
     allPriorities: "Любой приоритет",
     title: "Реестр",
     subtitle: "Все задачи в одном месте — открытые и выполненные, с фильтрами и экспортом в Excel.",
@@ -574,6 +586,20 @@ const ru: Messages = {
   },
   languages: { en: "English", ru: "Русский", uz: "O‘zbekcha" },
   serverMessages: {
+    "Only managers and specialists can create tasks.":
+      "Создавать задачи могут только менеджеры и специалисты.",
+    "Only managers and the person who created this task can edit it.":
+      "Редактировать задачу могут только менеджеры и её создатель.",
+    "Only managers and people on this task can invite others.":
+      "Приглашать других могут только менеджеры и исполнители задачи.",
+    "Only managers can remove people from a task.":
+      "Убирать людей из задачи могут только менеджеры.",
+    "That person is not on this task.":
+      "Этот человек не участвует в задаче.",
+    "This needs the database script 0024_specialists_create_tasks.sql. Ask the admin to run it in Supabase.":
+      "Для этого нужен скрипт базы данных 0024_specialists_create_tasks.sql. Попросите администратора запустить его в Supabase.",
+    "Creating tasks as a specialist needs the database script 0024_specialists_create_tasks.sql. Ask the admin to run it in Supabase.":
+      "Чтобы специалисты могли создавать задачи, нужен скрипт базы данных 0024_specialists_create_tasks.sql. Попросите администратора запустить его в Supabase.",
     "Density and text size need the database script 0022_density_text_size.sql. Ask the admin to run it in Supabase.":
       "Для плотности и размера текста нужен скрипт базы данных 0022_density_text_size.sql. Попросите администратора запустить его в Supabase.",
     "This style needs the database script 0021_styles.sql. Ask the admin to run it in Supabase.":

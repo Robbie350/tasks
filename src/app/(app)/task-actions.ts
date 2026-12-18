@@ -76,6 +76,26 @@ export async function updateTask(
   });
 }
 
+/** Invite people onto a task (managers, or anyone already on it). */
+export async function addTaskAssignees(taskId: string, userIds: string[]) {
+  if (userIds.length === 0) return { ok: true } as const;
+  const res = await call("add_task_assignees", { p_task_id: taskId, p_user_ids: userIds });
+  if (!res.ok && missingFn(res.error)) return { ok: false, error: NEEDS_0024 } as const;
+  if (res.ok) after(sendTaskNotifications);
+  return res;
+}
+
+/** Managers: take someone off a task. */
+export async function removeTaskAssignee(taskId: string, userId: string) {
+  const res = await call("remove_task_assignee", { p_task_id: taskId, p_user_id: userId });
+  if (!res.ok && missingFn(res.error)) return { ok: false, error: NEEDS_0024 } as const;
+  return res;
+}
+
+const NEEDS_0024 =
+  "This needs the database script 0024_specialists_create_tasks.sql. Ask the admin to run it in Supabase.";
+const missingFn = (message: string) => /could not find the function|does not exist/i.test(message);
+
 /** Managers: the task's basis (Асос); "" clears it. */
 export async function setTaskBasis(taskId: string, basisId: string) {
   return call("set_task_basis", { p_task_id: taskId, p_basis_id: basisId || null });

@@ -28,8 +28,29 @@ export function canReview(task: Task, me: Me) {
   return me.role === "manager" && task.status === "review" && !isAssignee(task, me);
 }
 
-export function canEdit(me: Me) {
+/** New tasks: managers and specialists (a specialist is always on their own task). */
+export function canCreate(me: Me) {
+  return isWorker(me);
+}
+
+/** Title, description, priority, due date, basis: managers, or the specialist who created the task. */
+export function canEdit(task: Task, me: Me) {
+  return me.role === "manager" || (me.role === "specialist" && task.created_by === me.id);
+}
+
+/** Team labels on a task: managers only. */
+export function canLabel(me: Me) {
   return me.role === "manager";
+}
+
+/** Add people to a task that isn't done: managers, and anyone already on it. */
+export function canInvite(task: Task, me: Me) {
+  return isWorker(me) && task.status !== "done" && (me.role === "manager" || isAssignee(task, me));
+}
+
+/** Take someone off a task: managers only. */
+export function canRemovePerson(task: Task, me: Me) {
+  return me.role === "manager" && task.status !== "done";
 }
 
 /** Write or clear the task's problem: managers and people on the task. */

@@ -165,7 +165,9 @@ export function TaskCard({
       {creator && (
         <p className="task-card-creator mt-2 flex items-center gap-1.5 border-t pt-2 text-[0.6875rem] text-muted-foreground" title={creator.full_name}>
           <Avatar id={creator.id} name={creator.full_name} url={creator.avatar_url} className="size-4 text-[0.4375rem] ring-0" />
-          <span className="truncate">{t("board.manager", { name: creator.full_name })}</span>
+          <span className="truncate">{creator.role === "manager"
+              ? t("board.manager", { name: creator.full_name })
+              : t("board.createdBy", { name: creator.full_name })}</span>
         </p>
       )}
       {!overlay && onGrab && canGrab(task, me) && (

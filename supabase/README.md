@@ -29,6 +29,7 @@ Each script is safe to run again.
 | `0021_styles.sql` | — | Allows the 8 personal styles (Board blue, Calm, Coral, Sky, Ocean, Forest, Sunset, Midnight) in `profiles.accent` |
 | `0022_density_text_size.sql` | — | Personal **Density** (comfortable / compact) and **Text size** (normal / large); `update_my_profile()` gets two optional settings |
 | `0023_default_style_ocean.sql` | — | Makes **Ocean** the team default style: people still on Classic grey move to Ocean, new users start on it (anyone can switch back) |
+| `0024_specialists_create_tasks.sql` | 0019 | **Specialists create tasks** (always on their own) and **invite** colleagues; anyone on a task can invite, managers can **remove** people; the creator (or a manager) edits; problem alerts on specialist tasks go to all managers |
 
 ## Creating the first admin (once)
 

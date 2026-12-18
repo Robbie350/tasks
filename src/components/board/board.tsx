@@ -19,7 +19,7 @@ import { ChevronLeft, ChevronRight, Inbox, MoreHorizontal, Plus, RotateCcw, Sear
 import { Input } from "@/components/ui/input";
 import { LabelsManager } from "@/components/personal/labels-manager";
 import { STEP_STAGES, type BoardColumn, type Person, type Task, type TaskBasis, type TaskStatus, type TeamLabel } from "@/lib/types";
-import { availableMoves, columnOf, dropTargets, firstColumn, type Me } from "@/lib/rules";
+import { availableMoves, canCreate, columnOf, dropTargets, firstColumn, type Me } from "@/lib/rules";
 import {
   addBoardColumn,
   approveTask,
@@ -402,7 +402,8 @@ export function Board({
               // Show the stage name when a stage has several steps.
               stageLabel={columns.filter((c) => c.stage === col.stage).length > 1 ? t(`status.${col.stage}`) : null}
               isAdmin={me.role === "admin"}
-              canAdd={me.role === "manager"}
+              canAdd={canCreate(me)}
+              canAddUnassigned={me.role === "manager"}
               isFirstInStage={columns[i - 1]?.stage !== col.stage}
               isLastInStage={columns[i + 1]?.stage !== col.stage}
               onError={setError}
@@ -484,6 +485,7 @@ function Column({
   stageLabel,
   isAdmin,
   canAdd,
+  canAddUnassigned,
   isFirstInStage,
   isLastInStage,
   onError,
@@ -498,6 +500,8 @@ function Column({
   isAdmin: boolean;
   /** Managers get an "Add task" button in empty columns where new tasks land. */
   canAdd: boolean;
+  /** Only managers create tasks that start in Unassigned. */
+  canAddUnassigned: boolean;
   isFirstInStage: boolean;
   isLastInStage: boolean;
   onError: (e: string) => void;
@@ -593,7 +597,7 @@ function Column({
           <div className="flex flex-col items-center gap-2 px-1 py-6 text-center text-xs text-muted-foreground">
             <Inbox className="size-5 opacity-60" aria-hidden />
             <p>{isPool ? t("board.emptyPool") : t("board.emptyColumn")}</p>
-            {canAdd && isFirstInStage && (column.stage === "unassigned" || column.stage === "todo") && (
+            {canAdd && isFirstInStage && (column.stage === "todo" || (column.stage === "unassigned" && canAddUnassigned)) && (
               <Button
                 variant="ghost"
                 size="sm"

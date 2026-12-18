@@ -21,6 +21,8 @@ export type ArchiveQuery = {
   person: string;
   department: string;
   basis: string;
+  /** Who created the task: everyone, managers or specialists. */
+  creator: "" | "managers" | "specialists";
   priority: TaskPriority | "";
   label: string;
   from: string; // YYYY-MM-DD
@@ -45,6 +47,7 @@ export function parseArchiveQuery(sp: Record<string, string | string[] | undefin
     person: UUID.test(one("person")) ? one("person") : "",
     department: UUID.test(one("department")) ? one("department") : "",
     basis: UUID.test(one("basis")) ? one("basis") : "",
+    creator: one("creator") === "managers" || one("creator") === "specialists" ? (one("creator") as "managers" | "specialists") : "",
     priority: priority === "low" || priority === "medium" || priority === "high" ? priority : "",
     label: UUID.test(one("label")) ? one("label") : "",
     from: DATE.test(one("from")) ? one("from") : "",

@@ -11,6 +11,7 @@ import type { Person, TaskBasis, TeamLabel } from "@/lib/types";
 import { CHIP, isColor } from "@/components/personal/palette";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
+import type { Me } from "@/lib/rules";
 import { createTask, type CreateTaskResult } from "@/app/(app)/actions";
 import { Avatar } from "./avatar";
 
@@ -21,16 +22,20 @@ export function NewTaskDialog({
   people,
   labels = [],
   bases = null,
+  me,
 }: {
   people: Person[];
   labels?: TeamLabel[];
   /** null before script 0019: no basis or problem fields. */
   bases?: TaskBasis[] | null;
+  /** The person creating. A specialist is always on their own task. */
+  me: Me;
 }) {
   const { t, tn, tr } = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const [selected, setSelected] = useState<string[]>([]);
+  const isSpecialist = me.role === "specialist";
+  const [selected, setSelected] = useState<string[]>(isSpecialist ? [me.id] : []);
   const [pickedLabels, setPickedLabels] = useState<string[]>([]);
   const [state, formAction, pending] = useActionState<CreateTaskResult | null, FormData>(
     createTask,
@@ -38,7 +43,10 @@ export function NewTaskDialog({
   );
 
   // Only active managers and specialists can be assigned.
-  const assignable = people.filter((p) => p.is_active && p.role !== "admin");
+  // A specialist sees themselves first, already ticked.
+  const assignable = people
+    .filter((p) => p.is_active && p.role !== "admin")
+    .sort((a, b) => (isSpecialist ? Number(b.id === me.id) - Number(a.id === me.id) : 0));
 
   useEffect(() => {
     const open = () => dialogRef.current?.showModal();
@@ -57,11 +65,11 @@ export function NewTaskDialog({
     if (state?.ok) {
       setCreated(state.number != null ? t("newTask.createdNumber", { number: state.number }) : t("newTask.created"));
       formRef.current?.reset();
-      setSelected([]);
+      setSelected(isSpecialist ? [me.id] : []);
       setPickedLabels([]);
       dialogRef.current?.close();
     }
-  }, [state, t]);
+  }, [state, t, isSpecialist, me.id]);
 
   const toggle = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -132,7 +140,7 @@ export function NewTaskDialog({
             </div>
           )}
 
-          {labels.length > 0 && (
+          {labels.length > 0 && !isSpecialist && (
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">{t("board.labels")}</legend>
               <div className="flex flex-wrap gap-1.5">
@@ -168,7 +176,9 @@ export function NewTaskDialog({
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">
               {t("newTask.assignees")}{" "}
-              <span className="font-normal text-muted-foreground">{t("newTask.assigneesHint")}</span>
+              <span className="font-normal text-muted-foreground">
+                {isSpecialist ? t("newTask.assigneesHintSpecialist") : t("newTask.assigneesHint")}
+              </span>
             </legend>
             <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border p-2">
               {assignable.length === 0 && (
@@ -184,11 +194,16 @@ export function NewTaskDialog({
                     name="assignees"
                     value={p.id}
                     checked={selected.includes(p.id)}
+                    // A specialist can't untick themselves (the database adds them anyway).
+                    disabled={isSpecialist && p.id === me.id}
                     onChange={() => toggle(p.id)}
                     className="size-4"
                   />
                   <Avatar id={p.id} name={p.full_name} url={p.avatar_url} className="ring-0" />
-                  <span className="text-sm">{p.full_name}</span>
+                  <span className="text-sm">
+                    {p.full_name}
+                    {p.id === me.id && <span className="text-muted-foreground"> ({t("common.you")})</span>}
+                  </span>
                   <span className="ml-auto text-xs text-muted-foreground">
                     {t(`roles.${p.role}`)}
                   </span>

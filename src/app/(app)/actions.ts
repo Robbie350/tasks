@@ -16,7 +16,8 @@ export async function createTask(
 ): Promise<CreateTaskResult> {
   // Friendly early check; the database function enforces the same rule.
   const me = await getCurrentProfile();
-  if (!me || me.role !== "manager") return { ok: false, error: "Only managers can create tasks." };
+  if (!me || (me.role !== "manager" && me.role !== "specialist"))
+    return { ok: false, error: "Only managers and specialists can create tasks." };
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -47,8 +48,16 @@ export async function createTask(
       ...(basisId ? { p_basis_id: basisId } : {}),
       ...(problem ? { p_problem: problem } : {}),
     });
-    if (error) return { ok: false, error: error.message };
-    if (labelIds.length > 0 && taskId) {
+    if (error) {
+      // Before script 0024 the database still allows managers only.
+      if (me.role === "specialist" && error.message === "Only managers can create tasks.")
+        return {
+          ok: false,
+          error: "Creating tasks as a specialist needs the database script 0024_specialists_create_tasks.sql. Ask the admin to run it in Supabase.",
+        };
+      return { ok: false, error: error.message };
+    }
+    if (labelIds.length > 0 && taskId && me.role === "manager") {
       await supabase.rpc("set_task_labels", { p_task_id: taskId, p_label_ids: labelIds });
     }
     const { data: created } = await supabase.from("tasks").select("number").eq("id", taskId).maybeSingle();
